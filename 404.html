@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página não encontrada | RUNEbyte</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1424">
+  <!-- Caminhos absolutos (/assets/...): esta página é servida em qualquer URL inexistente, em qualquer profundidade.
+       Se o site for publicado num subcaminho (ex: usuario.github.io/runebyte/), ajuste o prefixo. -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/css/tailwind.css">
+  <script src="/assets/js/icons.js"></script>
+
+  <style>
+    html.light body { background-color: #f8fafc !important; color: #1e293b !important; }
+    html.light .text-white { color: #152e50 !important; }
+    html.light .text-slate-300, html.light .text-slate-400 { color: #475569 !important; }
+    html.light .text-brand-accent { color: #b45309 !important; }
+    html.light .bg-brand-base\/30 { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+  </style>
+
+  <script>
+    // Tema salvo pelo usuário ou, na primeira visita, a preferência do sistema.
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('theme'); } catch (e) {}
+      if (tema !== 'light' && tema !== 'dark') {
+        tema = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.classList.add(tema);
+    })();
+  </script>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center px-6">
+
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-40 -left-40 w-[500px] h-[500px] bg-brand-base/40 rounded-full blur-[120px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[500px] h-[500px] bg-brand-accent/10 rounded-full blur-[120px]"></div>
+  </div>
+
+  <main class="max-w-xl w-full text-center bg-brand-base/30 border border-brand-light/30 rounded-3xl p-10 md:p-14">
+    <a href="/" class="inline-flex items-center gap-2.5 mb-8">
+      <img src="/assets/images/logo-96.webp" width="96" height="96" alt="Logo RUNEbyte" class="w-10 h-10 rounded-[14px]">
+      <span class="text-2xl font-black tracking-tight text-white">RUNE<span class="text-brand-accent">byte</span></span>
+    </a>
+
+    <p class="text-7xl font-black text-brand-accent mb-4">404</p>
+    <h1 class="text-2xl md:text-3xl font-black text-white mb-3">Rota não encontrada.</h1>
+    <p class="text-slate-300 mb-10">O endereço que você acessou não existe ou mudou de lugar. Vamos recalcular o caminho:</p>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="/" class="px-6 py-3 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-black transition-all inline-flex items-center justify-center gap-2">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Página inicial
+      </a>
+      <a href="https://wa.me/5573998546509" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-xl border border-brand-light/40 text-slate-300 hover:text-white font-bold transition-all inline-flex items-center justify-center gap-2">
+        <i data-lucide="message-circle" class="w-4 h-4"></i> Falar no WhatsApp
+      </a>
+    </div>
+
+    <nav class="mt-10 text-sm text-slate-400 flex flex-wrap gap-x-6 gap-y-2 justify-center" aria-label="Páginas do site">
+      <a href="/runelog/runelog.html" class="hover:text-brand-accent">RUNElog</a>
+      <a href="/runefiscal/runefiscal.html" class="hover:text-brand-accent">RUNEfiscal</a>
+      <a href="/fab.software/detalhes-modulos.html" class="hover:text-brand-accent">Fábrica de Software</a>
+      <a href="/privacidade.html" class="hover:text-brand-accent">Privacidade</a>
+    </nav>
+  </main>
+
+  <script src="/assets/js/site.js"></script>
+</body>
+</html>
