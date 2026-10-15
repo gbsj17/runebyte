@@ -34,8 +34,8 @@ for (const pagina of paginas) {
     vistos.add(id);
   }
 
-  // referências locais
-  for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+  // referências locais (o <base href> do 404.html não é link; os caminhos dele são relativos à raiz)
+  for (const m of html.replace(/<base\b[^>]*>/g, '').matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const url = m[1];
     if (/^(https?:|mailto:|tel:|data:|javascript:)/.test(url) || url.includes('${')) continue;
     const [semHash, hash] = url.split('#');
