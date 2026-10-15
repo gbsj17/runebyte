@@ -38,11 +38,8 @@
     │   ├── mockup-mdfe-claro.webp         (55 KB)
     │   ├── mockup-ciot-escuro.webp        (43 KB)
     │   └── mockup-ciot-claro.webp         (51 KB)
-    ├── fonts/
-    │   └── Handel Gothic D Bold.otf       - ⚠️ não usada em nenhuma página atualmente
     └── css/
-        ├── tailwind.css                   - GERADO (npm run build:css), minificado, versionado
-        └── style.css                      (62 linhas) - ⚠️ não referenciada por nenhum HTML
+        └── tailwind.css                   - GERADO (npm run build:css), minificado, versionado
 
 Não existe pasta js/ — overrides de tema e JS ficam inline em cada .html
 (ver README.md > Débito Técnico Conhecido). node_modules/ é ignorado pelo Git.
@@ -57,7 +54,6 @@ HTML total:                  2.173 linhas
     ├── runefiscal.html:       469 linhas (22%)
     └── detalhes-modulos.html: 406 linhas (19%)
 
-CSS solto (não usado):         62 linhas (assets/css/style.css)
 
 Documentação:                 380 linhas (README + CONTRIBUTING + QUICKSTART)
 
@@ -112,8 +108,6 @@ Total de arquivos versionados: ~20 (4 HTML + docs + assets)
 
 1. Overrides de tema e JS duplicados entre as 4 páginas — mudança de tema
    precisa ser replicada manualmente em cada arquivo.
-2. assets/css/style.css e a fonte Handel Gothic D estão órfãos (não
-   referenciados por nenhum HTML).
 3. Sem compressão de imagem; tailwind.css precisa ser regerado à mão
    (npm run build:css) a cada classe nova.
 

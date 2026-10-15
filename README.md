@@ -39,11 +39,8 @@ runebyte-site/
     │   │   ├── runebyte-hero-dark.webp   # Ilustração do hero (modo escuro, WebP com alpha)
     │   │   └── runebyte-hero-light.webp  # Ilustração do hero (modo claro, WebP com alpha)
     │   └── mockup-{cte,mdfe,ciot}-{claro,escuro}.webp  # Screenshots dos painéis RUNEfiscal
-    ├── fonts/
-    │   └── Handel Gothic D Bold.otf   # Fonte extra — NÃO usada em nenhuma página no momento
     └── css/
-        ├── tailwind.css              # GERADO por `npm run build:css` — não editar à mão; versionado
-        └── style.css                 # NÃO referenciado por nenhum HTML no momento
+        └── tailwind.css              # GERADO por `npm run build:css` — não editar à mão; versionado
 ```
 
 Todas as páginas carregam o mesmo `assets/css/tailwind.css` (paleta e utilitários). Fora isso, cada `.html` é independente: tem seu próprio `<style>` com os overrides de modo claro e seu próprio script de toggle de tema/menu mobile no final do `<body>`. Não existe pasta `js/` — se você editar um override de tema ou um comportamento, precisa repetir a edição nas 4 páginas.
@@ -133,7 +130,6 @@ Lógica em `index.html`, procure por `// 3.1 Carrossel automático dos mockups d
 Coisas que funcionam, mas que valem revisão se o site crescer:
 
 1. **CSS/JS de tema duplicado entre as 4 páginas.** Overrides de modo claro e script de tema são copiados manualmente em cada arquivo (a config do Tailwind já é única). Corrigir um bug de tema exige lembrar de replicar em 4 lugares (já aconteceu — ver histórico do Git, chave de `localStorage` do tema).
-2. **`assets/css/style.css` e a fonte `Handel Gothic D` não são usados** por nenhuma página atualmente (órfãos).
 3. **Modo claro:** cores de destaque (âmbar, esmeralda, etc.) são remapeadas para tons 700 via `html.light .text-*-400 { ... !important }` em cada página, para manter contraste WCAG AA. Ao usar uma cor nova de destaque, adicione o override.
 4. O `assets/css/tailwind.css` é gerado e versionado à mão: esquecer de rodar `npm run build:css` depois de usar uma classe nova faz ela não ter estilo em produção.
 
