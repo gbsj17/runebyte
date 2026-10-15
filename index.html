@@ -211,9 +211,9 @@
       <!-- Botões de Ação & Alternar Tema -->
       <div class="hidden md:flex items-center gap-3">
         <!-- Botão Modo Claro / Escuro -->
-        <button id="theme-toggle" type="button" aria-label="Alternar tema" class="w-10 h-10 rounded-xl bg-brand-base/40 border border-brand-light/30 flex items-center justify-center text-brand-accent hover:bg-brand-base transition-all cursor-pointer shadow-sm" title="Alternar Modo Claro/Escuro">
-          <i id="theme-icon-sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
-          <i id="theme-icon-moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
+        <button id="theme-toggle" data-theme-toggle type="button" aria-label="Alternar tema" class="w-10 h-10 rounded-xl bg-brand-base/40 border border-brand-light/30 flex items-center justify-center text-brand-accent hover:bg-brand-base transition-all cursor-pointer shadow-sm" title="Alternar Modo Claro/Escuro">
+          <i data-theme-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
+          <i data-theme-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
         </button>
 
         <a href="#contato" class="px-6 py-2.5 rounded-xl bg-brand-accent text-brand-dark font-black hover:bg-brand-accentHover transition-all shadow-md hover:shadow-lg hover:shadow-brand-accent/20">
@@ -223,9 +223,9 @@
 
       <!-- Botão Menu Mobile & Alternar Tema Mobile -->
       <div class="flex items-center gap-2 md:hidden">
-        <button id="theme-toggle-mobile" type="button" aria-label="Alternar tema" class="w-10 h-10 rounded-xl bg-brand-base/40 border border-brand-light/30 flex items-center justify-center text-brand-accent transition-all cursor-pointer">
-          <i id="theme-icon-sun-mob" data-lucide="sun" class="w-5 h-5 hidden"></i>
-          <i id="theme-icon-moon-mob" data-lucide="moon" class="w-5 h-5 hidden"></i>
+        <button id="theme-toggle-mobile" data-theme-toggle type="button" aria-label="Alternar tema" class="w-10 h-10 rounded-xl bg-brand-base/40 border border-brand-light/30 flex items-center justify-center text-brand-accent transition-all cursor-pointer">
+          <i data-theme-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
+          <i data-theme-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
         </button>
         <button id="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu" class="text-slate-300 hover:text-white">
           <i data-lucide="menu" class="w-7 h-7"></i>
@@ -592,73 +592,9 @@
 
 <!-- TODO 08: SCRIPTS E LÓGICA DE INTERFACE -->
 
+  <script src="assets/js/site.js"></script>
   <script>
-    // 1. Renderiza os ícones iniciais da biblioteca Lucide
-    lucide.createIcons();
-
-    // 2. Lógica do Modo Claro / Escuro com salvamento no Cache (localStorage)
-    const htmlElement = document.documentElement;
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const themeToggleMobile = document.getElementById('theme-toggle-mobile');
-
-    function atualizarIconesTema(isDark) {
-      document.querySelectorAll('#theme-icon-sun, #theme-icon-sun-mob').forEach(el => {
-        el.classList.toggle('hidden', !isDark);
-      });
-      document.querySelectorAll('#theme-icon-moon, #theme-icon-moon-mob').forEach(el => {
-        el.classList.toggle('hidden', isDark);
-      });
-    }
-
-    function aplicarTema(tema, salvar = true) {
-      const isDark = tema === 'dark';
-      htmlElement.classList.toggle('dark', isDark);
-      htmlElement.classList.toggle('light', !isDark);
-      atualizarIconesTema(isDark);
-      if (salvar) { try { localStorage.setItem('theme', tema); } catch (e) {} }
-    }
-
-    // Tema inicial já definido pelo script do <head> (salvo ou preferência do sistema); não grava até o usuário escolher
-    aplicarTema(htmlElement.classList.contains('light') ? 'light' : 'dark', false);
-
-    function alternarTema() {
-      const isDark = htmlElement.classList.contains('dark') || !htmlElement.classList.contains('light');
-      aplicarTema(isDark ? 'light' : 'dark');
-    }
-
-    if (themeToggleBtn) themeToggleBtn.addEventListener('click', alternarTema);
-    if (themeToggleMobile) themeToggleMobile.addEventListener('click', alternarTema);
-
-    // 3. Menu Mobile
-    const menuBtn = document.getElementById('menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-
-    if (menuBtn && mobileMenu) {
-      function definirMenu(aberto) {
-        mobileMenu.classList.toggle('hidden', !aberto);
-        menuBtn.setAttribute('aria-expanded', String(aberto));
-        menuBtn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
-      }
-
-      menuBtn.addEventListener('click', () => {
-        definirMenu(mobileMenu.classList.contains('hidden'));
-      });
-
-      // Esc fecha o menu e devolve o foco ao botão
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
-          definirMenu(false);
-          menuBtn.focus();
-        }
-      });
-
-      const mobileLinks = mobileMenu.querySelectorAll('a');
-      mobileLinks.forEach(link => {
-        link.addEventListener('click', () => {
-          definirMenu(false);
-        });
-      });
-    }
+    // Ícones, tema e menu mobile: assets/js/site.js
 
     // 3.1 Carrossel automático dos mockups do RUNEfiscal
     // Telas grandes (lg+): exibe 2 imagens empilhadas na vertical, trocando uma por vez, sem repetir.

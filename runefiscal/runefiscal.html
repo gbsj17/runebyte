@@ -150,10 +150,10 @@
 
       <!-- Botões de Ação & Alternar Tema (Desktop) -->
       <div class="hidden md:flex items-center gap-3">
-        <button data-toggle-theme type="button" aria-label="Alternar tema" class="theme-toggle-btn w-10 h-10 rounded-xl bg-brand-base/40 border border-emerald-900/30 flex items-center justify-center text-emerald-400 hover:bg-brand-base transition-all cursor-pointer shadow-sm" title="Alternar Modo Claro/Escuro">
-          <div data-theme-icon>
-            <i data-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
-            <i data-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
+        <button data-theme-toggle type="button" aria-label="Alternar tema" class="theme-toggle-btn w-10 h-10 rounded-xl bg-brand-base/40 border border-emerald-900/30 flex items-center justify-center text-emerald-400 hover:bg-brand-base transition-all cursor-pointer shadow-sm" title="Alternar Modo Claro/Escuro">
+          <div>
+            <i data-theme-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
+            <i data-theme-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
           </div>
         </button>
 
@@ -164,10 +164,10 @@
 
       <!-- Botões Mobile (Tema + Menu) -->
       <div class="flex items-center gap-2 md:hidden">
-        <button data-toggle-theme type="button" aria-label="Alternar tema" class="theme-toggle-btn w-10 h-10 rounded-xl bg-brand-base/40 border border-emerald-900/30 flex items-center justify-center text-emerald-400 transition-all cursor-pointer">
-          <div data-theme-icon>
-            <i data-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
-            <i data-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
+        <button data-theme-toggle type="button" aria-label="Alternar tema" class="theme-toggle-btn w-10 h-10 rounded-xl bg-brand-base/40 border border-emerald-900/30 flex items-center justify-center text-emerald-400 transition-all cursor-pointer">
+          <div>
+            <i data-theme-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
+            <i data-theme-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
           </div>
         </button>
         <button id="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu" class="text-slate-300 hover:text-white p-1 cursor-pointer">
@@ -391,100 +391,7 @@
     <p>© 2026 RUNEbyte. Engenharia de Software desenvolvida por Genival Júnior.</p>
   </footer>
 
-  <!-- SCRIPTS E SINCRONIZAÇÃO -->
-  <script>
-    lucide.createIcons();
-
-    const htmlElement = document.documentElement;
-
-    // Theme Management (compatible with original structure)
-    function updateThemeIcons(isDark) {
-      document.querySelectorAll('[data-theme-icon]').forEach(container => {
-        const sunIcon = container.querySelector('[data-icon="sun"]');
-        const moonIcon = container.querySelector('[data-icon="moon"]');
-
-        if (sunIcon) {
-          if (isDark) {
-            sunIcon.classList.add('hidden');
-          } else {
-            sunIcon.classList.remove('hidden');
-          }
-        }
-
-        if (moonIcon) {
-          if (isDark) {
-            moonIcon.classList.remove('hidden');
-          } else {
-            moonIcon.classList.add('hidden');
-          }
-        }
-      });
-    }
-
-    function setTheme(theme, save = true) {
-      const isDark = theme === 'dark';
-
-      htmlElement.classList.remove('light', 'dark');
-      if (isDark) {
-        htmlElement.classList.add('dark');
-      } else {
-        htmlElement.classList.add('light');
-      }
-
-      if (save) {
-        try { localStorage.setItem('theme', theme); } catch (e) {}
-      }
-
-      updateThemeIcons(isDark);
-    }
-
-    function toggleTheme() {
-      const currentTheme = htmlElement.classList.contains('light') ? 'light' : 'dark';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      setTheme(newTheme, true);
-    }
-
-    // Tema inicial já definido pelo script do <head> (salvo ou preferência do sistema)
-    setTheme(htmlElement.classList.contains('light') ? 'light' : 'dark', false);
-
-    // Attach event listeners to all theme toggle buttons
-    document.querySelectorAll('[data-toggle-theme]').forEach(button => {
-      button.addEventListener('click', (e) => {
-        e.preventDefault();
-        toggleTheme();
-      });
-    });
-
-    // Menu Mobile
-    const menuBtn = document.getElementById('menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-
-    if (menuBtn && mobileMenu) {
-      function definirMenu(aberto) {
-        mobileMenu.classList.toggle('hidden', !aberto);
-        menuBtn.setAttribute('aria-expanded', String(aberto));
-        menuBtn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
-      }
-
-      menuBtn.addEventListener('click', () => {
-        definirMenu(mobileMenu.classList.contains('hidden'));
-      });
-
-      // Esc fecha o menu e devolve o foco ao botão
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
-          definirMenu(false);
-          menuBtn.focus();
-        }
-      });
-
-      const mobileLinks = mobileMenu.querySelectorAll('a');
-      mobileLinks.forEach(link => {
-        link.addEventListener('click', () => {
-          definirMenu(false);
-        });
-      });
-    }
-  </script>
+  <!-- ÍCONES, TEMA E MENU MOBILE (compartilhado) -->
+  <script src="../assets/js/site.js"></script>
 </body>
 </html>

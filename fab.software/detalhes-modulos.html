@@ -126,8 +126,9 @@
             
             <div class="flex items-center gap-6">
                 <!-- Botão Alternar Tema (Mesmo ID e lógica do index) -->
-                <button id="theme-toggle" type="button" aria-label="Alternar tema" class="p-2 text-slate-400 hover:text-brand-accent transition-colors cursor-pointer" title="Alternar Tema">
-                    <i data-lucide="sun" id="theme-icon" class="w-5 h-5"></i>
+                <button id="theme-toggle" data-theme-toggle type="button" aria-label="Alternar tema" class="p-2 text-slate-400 hover:text-brand-accent transition-colors cursor-pointer" title="Alternar Tema">
+                    <i data-theme-icon="sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
+                    <i data-theme-icon="moon" data-lucide="moon" class="w-5 h-5 hidden"></i>
                 </button>
                 <a href="../index.html#contato" class="bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold px-6 py-2.5 rounded-xl text-sm transition-all shadow-lg shadow-brand-accent/20">
                     Iniciar Projeto
@@ -162,31 +163,9 @@
         </div>
     </main>
 
+    <!-- Ícones, tema e menu: compartilhado -->
+    <script src="../assets/js/site.js"></script>
     <script>
-        // LÓGICA DO TEMA CLARO/ESCURO IDÊNTICA AO INDEX.HTML
-        const htmlElement = document.documentElement;
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-
-        function updateThemeIcons() {
-            const isLight = htmlElement.classList.contains('light');
-            const iconName = isLight ? 'moon' : 'sun';
-            if (themeIcon) themeIcon.setAttribute('data-lucide', iconName);
-            lucide.createIcons();
-        }
-
-        function toggleTheme() {
-            const novoTema = htmlElement.classList.contains('light') ? 'dark' : 'light';
-            htmlElement.classList.toggle('light', novoTema === 'light');
-            htmlElement.classList.toggle('dark', novoTema === 'dark');
-            try { localStorage.setItem('theme', novoTema); } catch (e) {}
-            updateThemeIcons();
-        }
-
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener('click', toggleTheme);
-        }
-
         // Base de Dados dos Módulos
         const modulos = {
             web: {
@@ -402,7 +381,6 @@
         }
 
         // Execução Inicial
-        updateThemeIcons();
         const parametros = new URLSearchParams(window.location.search);
         const moduloEscolhido = parametros.get('modulo');
 
