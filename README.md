@@ -2,14 +2,16 @@
 
 ## 📋 Sobre este Projeto
 
-Site institucional da RUNEbyte: landing page principal + três micro-sites de produto (RUNElog, RUNEfiscal, Fábrica de Software). HTML estático, sem framework — cada página roda direto no navegador. O único passo de build é gerar o CSS do Tailwind, e o resultado (`assets/css/tailwind.css`) fica versionado.
+Site institucional da RUNEbyte: landing page principal + três micro-sites de produto (RUNElog, RUNEfiscal, Fábrica de Software), política de privacidade e página 404. HTML estático, sem framework — cada página roda direto no navegador. O build só gera o CSS do Tailwind e o pacote de ícones, e os dois resultados ficam versionados. **Nenhum recurso vem de CDN ou serviço de terceiros** (CSS, JS, ícones e fonte são servidos pelo próprio site).
 
-- ✅ **Abre o `.html` direto** — `npm install` só é necessário para regerar o CSS
+- ✅ **Abre o `.html` direto** — `npm install` só é necessário para regerar CSS/ícones ou rodar o check
 - ✅ **Tailwind CSS 3 compilado pelo CLI** — config única em `tailwind.config.js`, saída minificada em `assets/css/tailwind.css`
 - ✅ **Dark/Light mode** persistido em `localStorage` (1ª visita segue `prefers-color-scheme` do sistema)
-- ✅ **Ícones Lucide** via CDN, versão fixada (`lucide@0.460.0`) — ao atualizar, troque nas 4 páginas
+- ✅ **Ícones Lucide** locais: `assets/js/icons.js` contém só os ícones usados (gerado de `lucide@0.460.0`)
+- ✅ **Fonte Inter** local (variável, `assets/fonts/`)
+- ✅ **JS compartilhado** em `assets/js/site.js` (ícones, tema, menu mobile)
 - ✅ **Mobile responsivo**
-- ⚠️ **Sem CSS/JS compartilhado** — ver seção "Débito Técnico Conhecido" abaixo
+- ⚠️ **Overrides de modo claro ainda por página** — ver "Débito Técnico Conhecido"
 
 ---
 
@@ -24,11 +26,16 @@ runebyte-site/
 │   └── runefiscal.html               # Micro-site do módulo RUNEfiscal
 ├── fab.software/
 │   └── detalhes-modulos.html         # Fábrica de Software (RUNEbot, RUNEauto, RUNEdocs, RUNEdash...)
+├── privacidade.html                  # Política de Privacidade (LGPD), linkada no formulário e nos rodapés
+├── 404.html                          # Página de erro (usa caminhos absolutos /assets/...)
 │
-├── package.json                      # Scripts npm build:css / watch:css (devDependency: tailwindcss 3)
+├── package.json                      # Scripts npm build / build:css / build:icons / check
+├── scripts/
+│   ├── build-icons.js                # Gera assets/js/icons.js com os ícones Lucide usados
+│   └── check.js                      # npm run check: links, âncoras, imagens, builds desatualizados
 ├── tailwind.config.js                # Config única do Tailwind: paleta brand, darkMode 'class', content
 ├── src/
-│   └── tailwind.css                  # Entrada do Tailwind (@tailwind base/components/utilities)
+│   └── tailwind.css                  # Entrada do Tailwind + @font-face Inter, âncoras, reduced-motion
 │
 └── assets/
     ├── images/
@@ -38,20 +45,32 @@ runebyte-site/
     │   ├── hero/
     │   │   ├── runebyte-hero-dark.webp   # Ilustração do hero (modo escuro, WebP com alpha)
     │   │   └── runebyte-hero-light.webp  # Ilustração do hero (modo claro, WebP com alpha)
-    │   └── mockup-{cte,mdfe,ciot}-{claro,escuro}.webp  # Screenshots dos painéis RUNEfiscal
+    │   ├── mockup-{cte,mdfe,ciot}-{claro,escuro}.webp  # Screenshots dos painéis RUNEfiscal
+    │   └── og-image.png              # Imagem de compartilhamento 1200×630 (WhatsApp/LinkedIn)
+    ├── fonts/
+    │   ├── inter-latin(-ext)-wght-normal.woff2  # Inter variável (100–900)
+    │   └── Inter-LICENSE.txt         # SIL OFL
+    ├── js/
+    │   ├── site.js                   # Compartilhado: lucide.createIcons(), tema, menu mobile
+    │   └── icons.js                  # GERADO por `npm run build:icons` — não editar à mão
     └── css/
         └── tailwind.css              # GERADO por `npm run build:css` — não editar à mão; versionado
 ```
 
-Todas as páginas carregam o mesmo `assets/css/tailwind.css` (paleta e utilitários). Fora isso, cada `.html` é independente: tem seu próprio `<style>` com os overrides de modo claro e seu próprio script de toggle de tema/menu mobile no final do `<body>`. Não existe pasta `js/` — se você editar um override de tema ou um comportamento, precisa repetir a edição nas 4 páginas.
+Todas as páginas carregam os mesmos `assets/css/tailwind.css`, `assets/js/icons.js` (no `<head>`) e `assets/js/site.js` (fim do `<body>`, antes dos scripts próprios da página). Cada `.html` ainda tem seu próprio `<style>` com os overrides de modo claro e um pequeno script inline no `<head>` que aplica o tema antes do render.
 
-### 🛠️ Build do CSS (Tailwind)
+### 🛠️ Build e checagem
 
 ```bash
 npm install          # uma vez
-npm run build:css    # gera assets/css/tailwind.css minificado
-npm run watch:css    # regenera a cada alteração enquanto você edita
+npm run build        # build:icons + build:css
+npm run build:css    # só o CSS (assets/css/tailwind.css, minificado)
+npm run build:icons  # só os ícones (assets/js/icons.js)
+npm run watch:css    # regenera o CSS a cada alteração enquanto você edita
+npm run check        # links/imagens/âncoras quebrados, ids duplicados, builds desatualizados
 ```
+
+**Rode `npm run check` antes de cada push.** Ele sai com erro se algum arquivo referenciado não existir ou se o `tailwind.css` estiver desatualizado.
 
 O Tailwind só gera as classes que encontra escritas por inteiro nos `.html` (o `content` do `tailwind.config.js` varre as 4 páginas, incluindo strings dentro dos `<script>`). **Sempre que adicionar/trocar uma classe Tailwind, rode `npm run build:css` e commite o `tailwind.css` junto.** Nunca monte classes por concatenação (`hover:border-${cor}`) — escreva a classe completa (ex.: campo `corHover: 'hover:border-cyan-500'` em `detalhes-modulos.html`).
 
@@ -79,10 +98,10 @@ Para mudar uma cor da marca, edite `tailwind.config.js` e rode `npm run build:cs
 
 ## 🌗 Modo Claro/Escuro
 
-Mecanismo (repetido em cada página, com pequenas variações):
+Mecanismo:
 
 1. Um `<script>` inline no `<head>` lê o `localStorage` (ou, sem escolha salva, `prefers-color-scheme`) e adiciona a classe `dark` **ou** `light` no `<html>` **antes** do resto renderizar (evita "flash" de tema e de imagem `dark:`/`dark:hidden` errada).
-2. Um botão `#theme-toggle` (desktop) e `#theme-toggle-mobile` chama uma função que faz `htmlElement.classList.toggle('dark'/'light', ...)` e salva no `localStorage` — só quando o usuário clica; o tema inicial não é gravado.
+2. `assets/js/site.js` liga todo botão `[data-theme-toggle]`: alterna as classes `dark`/`light` e salva no `localStorage` — só quando o usuário clica; o tema inicial não é gravado. Dentro do botão, `<i data-theme-icon="sun">` aparece no modo escuro e `<i data-theme-icon="moon">` no claro.
 3. Um bloco `<style>` no `<head>` com seletores `html.light .minha-classe { ... !important }` sobrescreve as cores para o modo claro (Tailwind `dark:`/`dark:hidden` cuida do resto via `darkMode: 'class'`).
 
 As 4 páginas usam a mesma chave de `localStorage` (**`theme`**), então a preferência de modo claro/escuro persiste ao navegar entre elas. *(Corrigido em 2026-09-24 — `runefiscal.html` usava `runebyte-theme`; ver histórico do Git.)*
@@ -121,7 +140,9 @@ Lógica em `index.html`, procure por `// 3.1 Carrossel automático dos mockups d
 1. **`index.html`** — Hero com ilustração + CTA, seção "Conhecer Ecossistema", preview do RUNElog, preview/carrossel do RUNEfiscal, grid de módulos da Fábrica de Software (RUNEweb, RUNEbot, RUNEauto, RUNEdocs, RUNEdash, RUNEtrack), formulário de contato (envia pra Google Sheets via `fetch` em modo `no-cors` — a resposta é opaca, então o sucesso não é confirmável; tem honeypot anti-spam no campo `site` e aviso LGPD), footer.
 2. **`runelog/runelog.html`** — Apresentação do módulo RUNElog (roteirização/logística), seção "sobre o desenvolvedor" com avatar de iniciais (sem foto ainda), CTA de demonstração via WhatsApp, CTAs de WhatsApp/LinkedIn. Ainda não há screenshot/vídeo real do RUNElog.
 3. **`runefiscal/runefiscal.html`** — Apresentação do módulo RUNEfiscal, com galerias reais dos 3 sub-módulos (CT-e, MDF-e, CIOT), cada um com hover (`group-hover:scale-105`, borda emerald).
-4. **`fab.software/detalhes-modulos.html`** — Detalhes dos módulos avulsos da fábrica de software (automação, chatbot, docs, dashboards).
+4. **`fab.software/detalhes-modulos.html`** — Detalhes dos módulos avulsos da fábrica de software (automação, chatbot, docs, dashboards). Cada card é um link `?modulo=...`; o CTA leva ao formulário do index com o assunto pré-selecionado (`?assunto=...#contato`).
+5. **`privacidade.html`** — Política de Privacidade (LGPD). Atualize a data e o conteúdo se o formulário passar a coletar outros dados ou usar outro serviço.
+6. **`404.html`** — Página de erro. Usa caminhos absolutos; se o site for publicado num subcaminho, ajuste o prefixo.
 
 ---
 
@@ -129,9 +150,10 @@ Lógica em `index.html`, procure por `// 3.1 Carrossel automático dos mockups d
 
 Coisas que funcionam, mas que valem revisão se o site crescer:
 
-1. **CSS/JS de tema duplicado entre as 4 páginas.** Overrides de modo claro e script de tema são copiados manualmente em cada arquivo (a config do Tailwind já é única). Corrigir um bug de tema exige lembrar de replicar em 4 lugares (já aconteceu — ver histórico do Git, chave de `localStorage` do tema).
-3. **Modo claro:** cores de destaque (âmbar, esmeralda, etc.) são remapeadas para tons 700 via `html.light .text-*-400 { ... !important }` em cada página, para manter contraste WCAG AA. Ao usar uma cor nova de destaque, adicione o override.
-4. O `assets/css/tailwind.css` é gerado e versionado à mão: esquecer de rodar `npm run build:css` depois de usar uma classe nova faz ela não ter estilo em produção.
+1. **Overrides de modo claro por página.** O JS de tema já é único (`site.js`), mas cada página tem seu bloco `<style>` com `html.light ... !important`, com variações entre elas. Unificar exige revisão visual página a página.
+2. **Modo claro:** cores de destaque (âmbar, esmeralda, etc.) são remapeadas para tons 700 via `html.light .text-*-400 { ... !important }` em cada página, para manter contraste WCAG AA. Ao usar uma cor nova de destaque, adicione o override.
+3. `assets/css/tailwind.css` e `assets/js/icons.js` são gerados e versionados à mão: esquecer o `npm run build` depois de usar uma classe/ícone novo faz ela não aparecer em produção. O `npm run check` detecta os dois casos.
+4. **Pendente de domínio:** `og:image` é relativo (o ideal é URL absoluta), e faltam `canonical`, `sitemap.xml` e `robots.txt`.
 
 Nenhum desses é urgente, mas documentar evita "descobrir de novo" no futuro.
 

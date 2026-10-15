@@ -40,8 +40,12 @@ Commite o `assets/css/tailwind.css` gerado junto com a mudança no HTML.
 | Detalhes da Fábrica de Software | `fab.software/detalhes-modulos.html`                              |
 | Imagens/mockups               | `assets/images/`                                                     |
 | Favicon                       | `assets/images/favicon-32.png` + `apple-touch-icon.png` (linkados no `<head>` de cada página) |
+| Tema / menu mobile (JS)       | `assets/js/site.js` (único para todas as páginas)                    |
+| Política de Privacidade       | `privacidade.html`                                                  |
+| Página de erro                | `404.html`                                                          |
+| Imagem de compartilhamento    | `assets/images/og-image.png` (1200×630)                             |
 
-⚠️ **Só o Tailwind é central.** Overrides de modo claro (`<style>`) e o script de tema ficam em cada página — mudanças nesses pontos normalmente precisam ser repetidas nas 4 páginas — ver `README.md > Débito Técnico Conhecido`.
+⚠️ **Tailwind, ícones e JS de tema/menu são centrais; os overrides de modo claro (`<style>`) ainda ficam em cada página** — mudanças neles precisam ser repetidas — ver `README.md > Débito Técnico Conhecido`.
 
 ---
 
@@ -87,11 +91,13 @@ O `dark:` só funciona porque o `tailwind.config.js` tem `darkMode: 'class'` e o
 
 ## 5️⃣ Adicionar uma página nova
 
-1. Copie a estrutura de `<head>` de uma página existente (`<link>` para `assets/css/tailwind.css` + Lucide CDN + fonte Inter + script inline de pré-carregamento de tema).
+1. Copie a estrutura de `<head>` de uma página existente (`<link>` para `assets/css/tailwind.css` + `<script src="assets/js/icons.js">` + preload da fonte Inter + script inline de pré-carregamento de tema). `privacidade.html` é o modelo mais enxuto.
    Se a página ficar fora de `runelog/`, `runefiscal/`, `fab.software/` ou da raiz, adicione o caminho ao `content` do `tailwind.config.js`; depois rode `npm run build:css`.
-2. Copie o script de tema/menu mobile do final do `<body>` de uma página parecida.
+2. No fim do `<body>`, inclua `<script src="../assets/js/site.js"></script>`. O botão de tema precisa de `data-theme-toggle` e dos ícones `data-theme-icon="sun"`/`"moon"`; o menu mobile usa `#menu-btn` + `#mobile-menu`.
 3. Ajuste os caminhos relativos de `assets/` (a página nova provavelmente fica numa subpasta, então os caminhos levam `../assets/...`).
 4. Adicione os favicons: `<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">` e `<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">`. Imagens novas: prefira WebP, nomes sem espaço, sempre com `width`/`height`.
+
+5. Adicione a página à lista `paginas` em `scripts/build-icons.js` e `scripts/check.js`, rode `npm run build` e `npm run check`.
 
 Não existe boilerplate/gerador automático — é copiar de uma página existente e adaptar.
 
@@ -111,7 +117,7 @@ document.documentElement.classList.toggle('light');
 
 **Classe Tailwind nova sem efeito** → rode `npm run build:css` (o CSS é pré-gerado, não compila no navegador) e confira se a classe está escrita por inteiro no HTML, não montada com `${...}`.
 
-**Ícones não aparecem** → `lucide.createIcons()` precisa rodar depois do HTML carregar; confira se não há erro de console travando o script.
+**Ícone novo não aparece** → o `icons.js` só tem os ícones já usados: rode `npm run build:icons`. O console mostra `Ícone Lucide ausente em icons.js: nome`. Se o nome não existir no Lucide 0.460.0, o build avisa.
 
 **Imagem não troca de tema** → confira se o `<html>` realmente ganha a classe `dark`/`light` (inspecione no DevTools) e se a imagem tem as duas variantes com `dark:block hidden` / `dark:hidden block`.
 

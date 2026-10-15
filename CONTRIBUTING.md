@@ -27,7 +27,8 @@ Este é um site **estático, com CSS de tema/JS duplicado por página** (ver `RE
 - Elementos que trocam de imagem por tema seguem o padrão `dark:block hidden` / `dark:hidden block` (ver README).
 - Escreva sempre a classe Tailwind completa (inclusive em strings JS) — nunca concatene (`hover:border-${cor}`): o build só gera classes que encontra literalmente nos arquivos.
 - Depois de adicionar/trocar classes Tailwind, rode `npm run build:css` e commite o `assets/css/tailwind.css` junto.
-- Ícones usam Lucide via `<i data-lucide="nome-do-icone">` — depois de adicionar um novo, `lucide.createIcons()` já roda no load de cada página, não precisa chamar de novo.
+- Ícones usam Lucide via `<i data-lucide="nome-do-icone">`. O `assets/js/icons.js` só contém os ícones já usados: **depois de usar um ícone novo, rode `npm run build:icons`** (ou `npm run build`) e commite o `icons.js`. `lucide.createIcons()` roda no `site.js`; só chame de novo se a página gerar HTML com ícones depois do load (como o `fab.software`).
+- Rode `npm run check` antes de cada push.
 
 ### CSS (light-mode overrides)
 
@@ -52,20 +53,23 @@ html.light .text-emerald-400 {
 
 ### JavaScript
 
-O JS de cada página é inline, no final do `<body>`, sem módulos/import. Mantenha esse padrão por ora (não introduza `<script type="module">` numa página só, isso quebraria a consistência com as outras 3).
+Comportamento comum a todas as páginas (ícones, tema, menu mobile) fica em `assets/js/site.js`, carregado no fim do `<body>`. O que é específico de uma página (carrossel e formulário no index, módulos no `fab.software`) fica inline logo depois dele. Sem módulos/import (`<script type="module">`) por ora.
 
 ✅ **Bom:**
 ```javascript
-function aplicarTema(tema) {
+function aplicarTema(tema, salvar) {
   const isDark = tema === 'dark';
-  htmlElement.classList.toggle('dark', isDark);
-  htmlElement.classList.toggle('light', !isDark);
-  localStorage.setItem('theme', tema); // sempre a chave 'theme', nunca 'runebyte-theme'
+  html.classList.toggle('dark', isDark);
+  html.classList.toggle('light', !isDark);
+  if (salvar) {
+    try { localStorage.setItem('theme', tema); } catch (e) {} // sempre a chave 'theme', nunca 'runebyte-theme'
+  }
 }
 ```
 
 **Regras:**
-- Nomes de variáveis/funções em português (é o padrão já estabelecido no código — `aplicarTema`, `alternarTema`, `temaSalvo`) — não misture inglês no meio.
+- Nomes de variáveis/funções em português (é o padrão já estabelecido no código — `aplicarTema`, `definirMenu`, `atualizarIconesTema`) — não misture inglês no meio.
+- Mudou algo de tema ou menu? Mude em `site.js`, não copie para dentro de uma página.
 - Comentário curto (`// 3.1 Carrossel automático...`) antes de blocos de lógica não óbvia; não documente o que já é óbvio pelo nome da função.
 - **Sempre use a chave `localStorage` `'theme'`** para tema — nunca `'runebyte-theme'` (era um bug real em `runefiscal.html`, já corrigido; não o reintroduza).
 

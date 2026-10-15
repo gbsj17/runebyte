@@ -11,17 +11,21 @@
 │   ├── QUICKSTART.md                      - Onde mexer em cada coisa
 │   └── ARQUIVO-ESTRUTURA.txt              (este arquivo)
 │
-├── 📄 PÁGINAS HTML (4 arquivos, cada uma autossuficiente)
-│   ├── index.html                         (746 linhas) ⭐ Página principal
-│   ├── runelog/runelog.html               (552 linhas) - Módulo RUNElog
-│   ├── runefiscal/runefiscal.html         (469 linhas) - Módulo RUNEfiscal
-│   └── fab.software/detalhes-modulos.html (406 linhas) - Fábrica de Software
+├── 📄 PÁGINAS HTML (6 arquivos)
+│   ├── index.html                         (761 linhas) ⭐ Página principal
+│   ├── runelog/runelog.html               (491 linhas) - Módulo RUNElog
+│   ├── runefiscal/runefiscal.html         (401 linhas) - Módulo RUNEfiscal
+│   ├── fab.software/detalhes-modulos.html (402 linhas) - Fábrica de Software
+│   ├── privacidade.html                   (136 linhas) - Política de Privacidade (LGPD)
+│   └── 404.html                           (73 linhas)  - Página de erro (caminhos /assets absolutos)
 │
-├── ⚙️ BUILD DO CSS (Tailwind CLI 3)
-│   ├── package.json                       - Scripts build:css / watch:css
-│   ├── package-lock.json
+├── ⚙️ BUILD E CHECAGEM (npm)
+│   ├── package.json                       - Scripts build / build:css / build:icons / watch:css / check
+│   ├── package-lock.json                  - devDependencies: tailwindcss 3.4.17, lucide 0.460.0, @fontsource-variable/inter
 │   ├── tailwind.config.js                 - Config única: paleta brand, darkMode 'class'
-│   └── src/tailwind.css                   - Entrada (@tailwind base/components/utilities)
+│   ├── src/tailwind.css                   - Entrada: @font-face Inter, âncoras, reduced-motion, @tailwind
+│   ├── scripts/build-icons.js             - Gera assets/js/icons.js com os ícones usados
+│   └── scripts/check.js                   - Links/âncoras/imagens/ids/builds desatualizados
 │
 └── 📁 assets/
     ├── images/
@@ -37,27 +41,37 @@
     │   ├── mockup-mdfe-escuro.webp        (46 KB)
     │   ├── mockup-mdfe-claro.webp         (55 KB)
     │   ├── mockup-ciot-escuro.webp        (43 KB)
-    │   └── mockup-ciot-claro.webp         (51 KB)
+    │   ├── mockup-ciot-claro.webp         (51 KB)
+    │   └── og-image.png                   (121 KB) - Compartilhamento 1200×630
+    ├── fonts/
+    │   ├── inter-latin-wght-normal.woff2      (48 KB) - Inter variável 100–900
+    │   ├── inter-latin-ext-wght-normal.woff2  (74 KB)
+    │   └── Inter-LICENSE.txt                  - SIL OFL
+    ├── js/
+    │   ├── site.js                        (70 linhas) - Compartilhado: ícones, tema, menu mobile
+    │   └── icons.js                       (8 KB)   - GERADO (npm run build:icons), 36 ícones Lucide
     └── css/
         └── tailwind.css                   - GERADO (npm run build:css), minificado, versionado
 
-Não existe pasta js/ — overrides de tema e JS ficam inline em cada .html
-(ver README.md > Débito Técnico Conhecido). node_modules/ é ignorado pelo Git.
+Nenhum recurso vem de CDN. Cada .html ainda tem seu <style> de overrides do modo
+claro e o script inline de pré-tema no <head>. node_modules/ é ignorado pelo Git.
 
 ═══════════════════════════════════════════════════════════════════════════════
 
 📊 ESTATÍSTICAS DO PROJETO (linhas de código)
 
-HTML total:                  2.173 linhas
-    ├── index.html:            746 linhas (34%)
-    ├── runelog.html:          552 linhas (25%)
-    ├── runefiscal.html:       469 linhas (22%)
-    └── detalhes-modulos.html: 406 linhas (19%)
+HTML total:                  2.264 linhas
+    ├── index.html:            761 linhas
+    ├── runelog.html:          491 linhas
+    ├── runefiscal.html:       401 linhas
+    ├── detalhes-modulos.html: 402 linhas
+    ├── privacidade.html:      136 linhas
+    └── 404.html:               73 linhas
 
+JS próprio:                    237 linhas (site.js + scripts/)
+Documentação:                  438 linhas (README + CONTRIBUTING + QUICKSTART)
 
-Documentação:                 380 linhas (README + CONTRIBUTING + QUICKSTART)
-
-Total de arquivos versionados: ~20 (4 HTML + docs + assets)
+Total de arquivos versionados: ~37
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -65,7 +79,8 @@ Total de arquivos versionados: ~20 (4 HTML + docs + assets)
 
 1. SEM BUILD PARA DEPLOY
    └─ Abre qualquer .html direto no navegador, sem servidor
-   └─ O CSS do Tailwind já vai pré-gerado no repositório
+   └─ CSS do Tailwind e icons.js já vão pré-gerados no repositório
+   └─ npm run check antes de cada push
 
 2. TAILWIND COMPILADO PELO CLI (tailwindcss 3)
    └─ Config única em tailwind.config.js (paleta brand.*, darkMode 'class')
@@ -73,9 +88,9 @@ Total de arquivos versionados: ~20 (4 HTML + docs + assets)
    └─ Classes precisam estar escritas por inteiro (sem concatenar em JS)
 
 3. TEMA CLARO/ESCURO POR CLASSE (darkMode: 'class')
-   └─ Script inline no <head> evita flash de tema errado
-   └─ Botão de toggle + localStorage por página
-   └─ Chave 'theme' unificada nas 4 páginas
+   └─ Script inline no <head> aplica dark/light antes do render (1ª visita: prefers-color-scheme)
+   └─ assets/js/site.js liga todo [data-theme-toggle] e salva em localStorage
+   └─ Chave 'theme' única em todas as páginas
 
 4. IMAGENS QUE TROCAM POR TEMA
    └─ Padrão: dois <img>, um com dark:block hidden, outro com dark:hidden block
@@ -98,18 +113,18 @@ Total de arquivos versionados: ~20 (4 HTML + docs + assets)
    └─ Mesmo vale ao usar qualquer classe Tailwind nova
 
 3. ADICIONAR PÁGINA NOVA
-   └─ Copie <head> + script de tema de uma página existente
-   └─ Ajuste caminhos relativos de assets/
-   └─ Sem duplicação: não existe, porque tudo já é duplicado por design atual
+   └─ Copie o <head> de privacidade.html (o mais enxuto)
+   └─ Inclua assets/js/site.js no fim do <body>; ajuste caminhos relativos
+   └─ Adicione a página em scripts/build-icons.js e scripts/check.js
 
 ═══════════════════════════════════════════════════════════════════════════════
 
 ⚠️ DÉBITO TÉCNICO CONHECIDO (ver README.md para detalhes)
 
-1. Overrides de tema e JS duplicados entre as 4 páginas — mudança de tema
-   precisa ser replicada manualmente em cada arquivo.
-3. Sem compressão de imagem; tailwind.css precisa ser regerado à mão
-   (npm run build:css) a cada classe nova.
+1. Overrides de modo claro (<style>) ainda por página, com variações.
+2. tailwind.css e icons.js gerados à mão (npm run build) — o check detecta
+   quando estão desatualizados.
+3. Pendente de domínio: og:image absoluto, canonical, sitemap.xml, robots.txt.
 
 Nenhum item é urgente; todos são candidatos a uma refatoração futura SE o
 usuário decidir que vale o tempo (ver conversa: decisão consciente de manter
