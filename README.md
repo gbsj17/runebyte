@@ -29,9 +29,14 @@ runebyte-site/
 ├── privacidade.html                  # Política de Privacidade (LGPD), linkada no formulário e nos rodapés
 ├── 404.html                          # Página de erro (usa caminhos absolutos /assets/...)
 │
-├── package.json                      # Scripts npm build / build:css / build:icons / check
+├── sitemap.xml, robots.txt           # GERADOS por `npm run build:seo`
+├── CNAME                             # GERADO só quando site.config.json usa domínio próprio
+├── site.config.json                  # URL pública do site (fonte de canonical, og:image, sitemap, CNAME)
+├── .github/workflows/deploy.yml      # Deploy no GitHub Pages a cada push na main
+├── package.json                      # Scripts npm build / build:css / build:icons / build:seo / check
 ├── scripts/
 │   ├── build-icons.js                # Gera assets/js/icons.js com os ícones Lucide usados
+│   ├── build-seo.js                  # Gera bloco SEO das páginas, sitemap, robots, CNAME, <base> do 404
 │   └── check.js                      # npm run check: links, âncoras, imagens, builds desatualizados
 ├── tailwind.config.js                # Config única do Tailwind: paleta brand, darkMode 'class', content
 ├── src/
@@ -63,9 +68,10 @@ Todas as páginas carregam os mesmos `assets/css/tailwind.css`, `assets/js/icons
 
 ```bash
 npm install          # uma vez
-npm run build        # build:icons + build:css
+npm run build        # build:icons + build:css + build:seo
 npm run build:css    # só o CSS (assets/css/tailwind.css, minificado)
 npm run build:icons  # só os ícones (assets/js/icons.js)
+npm run build:seo    # canonical/og:image/sitemap/robots/CNAME a partir de site.config.json
 npm run watch:css    # regenera o CSS a cada alteração enquanto você edita
 npm run check        # links/imagens/âncoras quebrados, ids duplicados, builds desatualizados
 ```
@@ -142,7 +148,7 @@ Lógica em `index.html`, procure por `// 3.1 Carrossel automático dos mockups d
 3. **`runefiscal/runefiscal.html`** — Apresentação do módulo RUNEfiscal, com galerias reais dos 3 sub-módulos (CT-e, MDF-e, CIOT), cada um com hover (`group-hover:scale-105`, borda emerald).
 4. **`fab.software/detalhes-modulos.html`** — Detalhes dos módulos avulsos da fábrica de software (automação, chatbot, docs, dashboards). Cada card é um link `?modulo=...`; o CTA leva ao formulário do index com o assunto pré-selecionado (`?assunto=...#contato`).
 5. **`privacidade.html`** — Política de Privacidade (LGPD). Atualize a data e o conteúdo se o formulário passar a coletar outros dados ou usar outro serviço.
-6. **`404.html`** — Página de erro. Usa caminhos absolutos; se o site for publicado num subcaminho, ajuste o prefixo.
+6. **`404.html`** — Página de erro. Os caminhos são relativos a um `<base href>` que o `build:seo` ajusta (`/` com domínio próprio, `/runebyte/` no endereço github.io).
 
 ---
 
@@ -153,7 +159,7 @@ Coisas que funcionam, mas que valem revisão se o site crescer:
 1. **Overrides de modo claro por página.** O JS de tema já é único (`site.js`), mas cada página tem seu bloco `<style>` com `html.light ... !important`, com variações entre elas. Unificar exige revisão visual página a página.
 2. **Modo claro:** cores de destaque (âmbar, esmeralda, etc.) são remapeadas para tons 700 via `html.light .text-*-400 { ... !important }` em cada página, para manter contraste WCAG AA. Ao usar uma cor nova de destaque, adicione o override.
 3. `assets/css/tailwind.css` e `assets/js/icons.js` são gerados e versionados à mão: esquecer o `npm run build` depois de usar uma classe/ícone novo faz ela não aparecer em produção. O `npm run check` detecta os dois casos.
-4. **Pendente de domínio:** `og:image` é relativo (o ideal é URL absoluta), e faltam `canonical`, `sitemap.xml` e `robots.txt`.
+4. **Enquanto não houver domínio próprio**, o site fica em `gbsj17.github.io/runebyte/` (subcaminho). Nesse endereço o `robots.txt` não é lido pelos buscadores (eles só leem o da raiz do domínio); envie o `sitemap.xml` direto no Google Search Console. Com domínio próprio isso se resolve.
 
 Nenhum desses é urgente, mas documentar evita "descobrir de novo" no futuro.
 
@@ -163,7 +169,16 @@ Nenhum desses é urgente, mas documentar evita "descobrir de novo" no futuro.
 
 - Repositório: [github.com/gbsj17/runebyte](https://github.com/gbsj17/runebyte), branch `main`.
 - Fluxo de trabalho: cada mudança concluída vira um commit (granular, não em lote); `push` só acontece quando pedido explicitamente.
-- Sem CI/CD configurado — é HTML estático, pode ser publicado direto (GitHub Pages, Netlify, qualquer servidor estático). Como o `assets/css/tailwind.css` já vai commitado, o deploy não precisa rodar `npm`.
+- **GitHub Pages via GitHub Actions** (`.github/workflows/deploy.yml`): a cada push na `main` o workflow roda `npm ci`, `npm run build` e `npm run check`, e publica só os arquivos do site. Se o check falhar, nada é publicado. Acompanhe em *Actions* no GitHub.
+- **Ativação (uma vez):** no GitHub, *Settings → Pages → Build and deployment → Source: GitHub Actions*.
+
+### 🌐 Trocar para o domínio próprio
+
+1. Em `site.config.json`, troque a `url` (ex.: `"https://runebyte.com.br"`, sem barra no fim).
+2. Rode `npm run build` e `npm run check`. Isso reescreve canonical, `og:url`/`og:image`, `sitemap.xml`, `robots.txt`, o `<base>` do 404 e cria o `CNAME`.
+3. Commit + push.
+4. No GitHub, *Settings → Pages → Custom domain*: informe o domínio e marque *Enforce HTTPS* quando liberar.
+5. No provedor do domínio (DNS): para domínio raiz, registros **A** para `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (e **AAAA** `2606:50c0:8000::153` … `8003::153`, opcional); para `www`, um **CNAME** apontando para `gbsj17.github.io`.
 
 ---
 

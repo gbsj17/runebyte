@@ -25,7 +25,14 @@
 │   ├── tailwind.config.js                 - Config única: paleta brand, darkMode 'class'
 │   ├── src/tailwind.css                   - Entrada: @font-face Inter, âncoras, reduced-motion, @tailwind
 │   ├── scripts/build-icons.js             - Gera assets/js/icons.js com os ícones usados
+│   ├── scripts/build-seo.js               - Canonical/og:image/sitemap/robots/CNAME a partir de site.config.json
 │   └── scripts/check.js                   - Links/âncoras/imagens/ids/builds desatualizados
+│
+├── 🌐 PUBLICAÇÃO (GitHub Pages)
+│   ├── site.config.json                   - URL pública (hoje https://gbsj17.github.io/runebyte)
+│   ├── .github/workflows/deploy.yml       - Build + check + deploy a cada push na main
+│   ├── sitemap.xml, robots.txt            - GERADOS (npm run build:seo)
+│   └── CNAME                              - GERADO só com domínio próprio
 │
 └── 📁 assets/
     ├── images/
@@ -124,7 +131,8 @@ Total de arquivos versionados: ~37
 1. Overrides de modo claro (<style>) ainda por página, com variações.
 2. tailwind.css e icons.js gerados à mão (npm run build) — o check detecta
    quando estão desatualizados.
-3. Pendente de domínio: og:image absoluto, canonical, sitemap.xml, robots.txt.
+3. Sem domínio próprio o site fica num subcaminho (github.io/runebyte/), onde o
+   robots.txt não é lido — enviar o sitemap pelo Google Search Console.
 
 Nenhum item é urgente; todos são candidatos a uma refatoração futura SE o
 usuário decidir que vale o tempo (ver conversa: decisão consciente de manter

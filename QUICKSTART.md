@@ -44,6 +44,8 @@ Commite o `assets/css/tailwind.css` gerado junto com a mudança no HTML.
 | Política de Privacidade       | `privacidade.html`                                                  |
 | Página de erro                | `404.html`                                                          |
 | Imagem de compartilhamento    | `assets/images/og-image.png` (1200×630)                             |
+| Domínio / URL pública         | `site.config.json` + `npm run build` (ver README > Trocar para o domínio próprio) |
+| Deploy                        | `.github/workflows/deploy.yml` (automático a cada push na `main`)   |
 
 ⚠️ **Tailwind, ícones e JS de tema/menu são centrais; os overrides de modo claro (`<style>`) ainda ficam em cada página** — mudanças neles precisam ser repetidas — ver `README.md > Débito Técnico Conhecido`.
 
@@ -97,7 +99,7 @@ O `dark:` só funciona porque o `tailwind.config.js` tem `darkMode: 'class'` e o
 3. Ajuste os caminhos relativos de `assets/` (a página nova provavelmente fica numa subpasta, então os caminhos levam `../assets/...`).
 4. Adicione os favicons: `<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">` e `<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">`. Imagens novas: prefira WebP, nomes sem espaço, sempre com `width`/`height`.
 
-5. Adicione a página à lista `paginas` em `scripts/build-icons.js` e `scripts/check.js`, rode `npm run build` e `npm run check`.
+5. Adicione a página à lista `paginas` em `scripts/build-icons.js` e `scripts/check.js`; se ela deve ir para o Google, também em `scripts/build-seo.js` (e copie para `_site` no `deploy.yml` se ficar fora das pastas já publicadas). Rode `npm run build` e `npm run check`.
 
 Não existe boilerplate/gerador automático — é copiar de uma página existente e adaptar.
 
