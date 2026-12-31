@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="classico">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUNElock</title>
+<style>
+  /* ===== Temas — variáveis do mockup aprovado (Space mockup-runeguard-bloqueio-de-apps) ===== */
+  :root{
+    color-scheme: light;
+    --areia:#f4f1ea; --areia-2:#ece5d5; --papel:#fffdf7; --branco:#ffffff;
+    --azul:#152e50; --azul-2:#1e4069; --azul-3:#0d1f38;
+    --dourado:#fac043; --dourado-2:#e5a914; --sobre-dourado:#152e50;
+    --tinta:#1c2733; --tinta-2:#5a6672;
+    --linha:#ddd3bd; --linha-2:#e8e1cf;
+    --verde:#1e8a4c; --verde-bg:#e3f3e8; --vermelho:#c0392b; --vermelho-bg:#fdecea;
+    --switch-off:#c9c2ae; --raio:16px;
+    --titulo:linear-gradient(120deg,#1e4069,#152e50 55%,#0d1f38);
+  }
+  [data-tema="noturno"]{
+    color-scheme: dark;
+    --areia:#15181e; --areia-2:#1b1f27; --papel:#20242d; --branco:#232833;
+    --azul:#4a7fb5; --azul-2:#5b8cc0; --azul-3:#16222f;
+    --dourado:#f5b93f; --dourado-2:#d99e22; --sobre-dourado:#15181e;
+    --tinta:#e8ebf0; --tinta-2:#9aa3af;
+    --linha:#333a46; --linha-2:#2a303b;
+    --verde:#35b266; --verde-bg:#1d2f26; --vermelho:#e06a5b; --vermelho-bg:#402622;
+    --switch-off:#454e5e;
+    --titulo:linear-gradient(120deg,#2b3442,#1d232e 55%,#12161d);
+  }
+  [data-tema="oceano"]{
+    --areia:#edf6f3; --areia-2:#dcefe9; --papel:#ffffff; --branco:#ffffff;
+    --azul:#0b4f5c; --azul-2:#0e6a7a; --azul-3:#07333c;
+    --dourado:#3fd0c0; --dourado-2:#2bb3a3; --sobre-dourado:#06323a;
+    --tinta:#1c2733; --tinta-2:#5a6672;
+    --linha:#cfe3da; --linha-2:#e0efe9;
+    --verde:#1e8a4c; --verde-bg:#e0f3e6; --vermelho:#c0392b; --vermelho-bg:#fdecea;
+    --switch-off:#b9cdc6;
+    --titulo:linear-gradient(120deg,#0e6a7a,#0b4f5c 55%,#07333c);
+  }
+  [data-tema="ametista"]{
+    --areia:#f3eefb; --areia-2:#e9e0f7; --papel:#ffffff; --branco:#ffffff;
+    --azul:#3d2a6e; --azul-2:#54388c; --azul-3:#291a4d;
+    --dourado:#f2a7d8; --dourado-2:#e58ac4; --sobre-dourado:#3d2a6e;
+    --tinta:#241c33; --tinta-2:#6a5f7a;
+    --linha:#ddd0f0; --linha-2:#eae2f6;
+    --verde:#1e8a4c; --verde-bg:#e3f3e8; --vermelho:#c0392b; --vermelho-bg:#fdecea;
+    --switch-off:#cfc2e2;
+    --titulo:linear-gradient(120deg,#54388c,#3d2a6e 55%,#291a4d);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    color:var(--tinta); background:var(--areia);
+    display:flex; flex-direction:column; overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-thumb{ background:var(--switch-off); border-radius:5px; border:2px solid transparent; background-clip:content-box; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:3px solid var(--dourado); outline-offset:2px; }
+
+  /* ===== Barra de título (a do mockup, desenhada na página) ===== */
+  .titlebar{
+    flex:none; display:flex; align-items:center; gap:10px;
+    padding:8px 8px 8px 14px; background:var(--titulo); color:#fff;
+  }
+  .selo{
+    width:28px; height:28px; border-radius:8px; background:var(--dourado);
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .marca{ line-height:1.1; }
+  .marca strong{ display:block; font-size:15px; font-weight:700; color:#fff; }
+  .marca span{ display:block; font-size:12px; color:#b9c8dc; margin-top:1px; }
+  .titlebar .espaco{ flex:1; }
+  .pill{
+    display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.30);
+    border-radius:999px; padding:5px 12px; color:#fff;
+    font-size:12.5px; font-weight:600; font-family:inherit;
+  }
+  .pill .ponto{ width:8px; height:8px; border-radius:50%; background:#4ade80; flex:none; }
+  .pill.pausada .ponto{ background:var(--dourado); }
+  .pill.desligada .ponto{ background:#93a7bd; }
+  .win-btns{ display:flex; margin-left:2px; }
+  .win-btn{
+    width:42px; height:36px; border:none; background:transparent; color:#dbe6f3;
+    font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .win-btn:hover{ background:rgba(255,255,255,.12); }
+  .win-btn.fechar{ border-radius:0 14px 0 8px; }
+  .win-btn.fechar:hover{ background:#c42b1c; color:#fff; }
+
+  /* ===== Abas ===== */
+  nav.abas{
+    flex:none; display:flex; gap:6px; padding:10px 22px 0;
+    background:var(--areia-2); border-bottom:1px solid var(--linha);
+  }
+  nav.abas button{
+    font-size:14.5px; font-weight:700; padding:11px 18px; min-height:46px;
+    border-radius:11px 11px 0 0; border:1px solid transparent; border-bottom:none;
+    background:transparent; color:var(--tinta-2); cursor:pointer; margin-bottom:-1px;
+  }
+  nav.abas button.ativa{
+    background:var(--areia); color:var(--azul); border-color:var(--linha);
+    box-shadow:inset 0 3px 0 var(--dourado);
+  }
+
+  /* ===== Corpo ===== */
+  main{ flex:1; overflow-y:auto; padding:20px 22px 22px; }
+  h2.titulo{ margin:0; font-size:20px; font-weight:700; color:var(--azul); }
+  .sub{ margin:5px 0 0; font-size:14px; line-height:1.5; color:var(--tinta-2); max-width:640px; }
+  #pagApps .card{ margin-top:18px; }
+  .sub b{ color:var(--tinta); font-weight:700; }
+
+  /* ===== Cartões ===== */
+  .card{
+    background:var(--branco); border:1px solid var(--linha-2); border-radius:var(--raio);
+    padding:16px; margin-bottom:16px;
+  }
+  .card-cab{
+    margin:0 0 4px;
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--azul);
+  }
+  .card-cab svg{ flex:none; }
+  .card-ajuda{ margin:0 0 12px; font-size:13px; line-height:1.5; color:var(--tinta-2); }
+  .card p.texto{ margin:8px 0 0; font-size:13.5px; line-height:1.55; color:var(--tinta-2); }
+
+  /* ===== Linhas de aplicativo ===== */
+  .linha-app{ display:flex; align-items:center; gap:12px; padding:12px 2px; border-top:1px solid var(--linha-2); }
+  .linha-app.primeira{ border-top:none; padding-top:4px; }
+  .linha-app.off{ opacity:.45; }
+  .tile{
+    width:40px; height:40px; border-radius:10px; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:19px; font-weight:700;
+  }
+  .app-info{ flex:1; min-width:0; }
+  .app-info strong{ display:block; font-size:15px; font-weight:700; color:var(--tinta); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .app-info span{ display:block; font-size:12.5px; color:var(--tinta-2); margin-top:1px; }
+
+  .btn-abrir{
+    background:var(--papel); border:1px solid var(--linha); color:var(--azul);
+    font-size:13.5px; font-weight:700; border-radius:10px; padding:9px 13px; min-height:40px; cursor:pointer;
+  }
+  .btn-abrir:hover{ border-color:var(--dourado-2); }
+
+  /* Interruptor do mockup: área 52×36, trilho 46×26, knob 20 (3px → 23px) */
+  .switch{
+    width:52px; height:36px; flex:none; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .switch input{ position:absolute; opacity:0; width:0; height:0; }
+  .switch .trilho{
+    position:relative; width:46px; height:26px; border-radius:999px;
+    background:var(--switch-off); transition:background .18s; flex:none;
+  }
+  .switch .trilho::after{
+    content:""; position:absolute; top:3px; left:3px; width:20px; height:20px;
+    border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.30);
+    transition:left .18s;
+  }
+  .switch input:checked + .trilho{ background:var(--verde); }
+  .switch input:checked + .trilho::after{ left:23px; }
+  .switch input:focus-visible + .trilho{ outline:2px solid var(--dourado-2); outline-offset:2px; }
+
+  .btn-rem{
+    width:40px; height:40px; flex:none; border:none; background:transparent;
+    color:var(--tinta-2); font-size:15px; cursor:pointer; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn-rem:hover{ color:var(--vermelho); }
+
+  .btn-add{
+    width:100%; margin-top:14px; min-height:44px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    background:var(--dourado); border:1px solid var(--dourado); color:var(--sobre-dourado);
+    font-size:14px; font-weight:700; border-radius:10px;
+  }
+  .btn-add .plus{ font-size:16px; font-weight:700; }
+  .btn-add:hover{ background:var(--dourado-2); border-color:var(--dourado-2); }
+
+  .vazio{ font-size:13.5px; color:var(--tinta-2); padding:10px 2px 4px; }
+
+  /* ===== Banner leve (só aparece com anúncios ligados — some nesta build de teste) ===== */
+  .banner{
+    margin-top:18px; background:var(--branco); border:1px solid var(--linha-2); border-radius:12px;
+    padding:10px 14px; display:flex; align-items:center; gap:12px;
+  }
+  .banner .tag{
+    font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    border:1px solid var(--linha); border-radius:5px; padding:2px 6px; color:var(--tinta-2); flex:none;
+  }
+  .banner .ad-icone{
+    width:38px; height:38px; border-radius:10px; flex:none;
+    background:linear-gradient(140deg,#2e7d6b,#1e5c4f);
+    display:flex; align-items:center; justify-content:center; color:#fff;
+  }
+  .banner .ad-texto{ flex:1; min-width:0; }
+  .banner .ad-texto strong{ display:block; font-size:14px; font-weight:700; color:var(--tinta); }
+  .banner .ad-texto span{ display:block; font-size:12.5px; color:var(--tinta-2); margin-top:1px; }
+  .banner .cta{
+    background:var(--papel); border:1px solid var(--linha); color:var(--azul);
+    font-size:13px; font-weight:700; border-radius:9px; padding:8px 12px; cursor:pointer; flex:none;
+  }
+  .banner[hidden]{ display:none; }
+
+  /* Campos de texto/seleção (base, usados nas Configurações e nos modais) */
+  input.campo, select.campo{
+    background:var(--papel); border:1px solid var(--linha); border-radius:10px;
+    padding:9px 12px; min-height:40px; font-family:inherit; font-size:14px; color:var(--tinta);
+    -webkit-user-select:text; user-select:text;
+  }
+  input.campo:focus, select.campo:focus{ outline:none; border-color:var(--dourado-2); }
+  select.campo{
+    appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:30px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a6672' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 11px center;
+  }
+  .link{ color:var(--dourado-2); font-size:13.5px; font-weight:700; cursor:pointer; background:none; border:none; padding:0; font-family:inherit; }
+  .link:hover{ text-decoration:underline; }
+
+  /* ===== Configurações — grade larga do mockup (não é pilha de celular) ===== */
+  #pagCfg .card{ margin-bottom:0; }
+  .card-ap{ margin-top:18px; }
+  .config-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; align-items:start; }
+  .pilha{ display:flex; flex-direction:column; gap:18px; }
+  .monetizacao{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:18px; }
+  @media (max-width:900px){
+    .config-grid,.monetizacao{ grid-template-columns:1fr; }
+  }
+  @media (max-width:680px){
+    main{ padding:16px 14px 18px; }
+    nav.abas{ padding:8px 12px 0; }
+  }
+
+  /* Botões genéricos do mockup (.btn) */
+  .btn{
+    border:1px solid var(--linha); background:var(--papel); color:var(--azul);
+    font-weight:700; border-radius:10px; padding:10px 16px; min-height:44px; font-size:14px;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    cursor:pointer; font-family:inherit;
+  }
+  .btn:hover{ border-color:var(--azul-2); }
+  .btn.primario{ background:var(--azul); border-color:var(--azul); color:#fff; }
+  .btn.primario:hover{ background:var(--azul-2); border-color:var(--azul-2); }
+  .btn.dourado{ background:var(--dourado); border-color:var(--dourado); color:var(--sobre-dourado); }
+  .btn.dourado:hover{ filter:brightness(1.08); border-color:var(--dourado); }
+  .btn.largo{ width:100%; }
+  .btn.abrir{ padding:9px 13px; min-height:40px; font-size:13.5px; }
+  .btn[disabled]{ opacity:.55; cursor:default; }
+  .card .btn + .btn{ margin-top:9px; }
+
+  /* Mensagem de formulário (Senha) */
+  .msg{ display:none; font-size:13px; line-height:1.45; border-radius:9px; padding:9px 11px; margin:0 0 12px; }
+  .msg.mostrar{ display:block; }
+  .msg.erro{ background:var(--vermelho-bg); color:var(--vermelho); }
+  .msg.ok{ background:var(--verde-bg); color:var(--verde); }
+
+  /* Campos rotulados (Senha) */
+  .campo-grupo{ margin-bottom:12px; }
+  .campo-grupo label{ display:block; font-size:13px; font-weight:700; color:var(--azul); margin-bottom:5px; }
+  .campo-grupo input.campo{ width:100%; min-height:44px; padding:10px 12px; font-size:15px; letter-spacing:.25em; }
+
+  /* Cartõezinhos de tema (grade de 4 colunas do mockup) */
+  .temas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+  .tema-opcao{
+    font-family:inherit; cursor:pointer; width:100%;
+    background:var(--papel); border:1px solid var(--linha); border-radius:12px;
+    padding:13px; min-height:44px;
+    display:flex; flex-direction:column; gap:7px; text-align:left; color:var(--tinta);
+  }
+  .tema-opcao.sel{ border-color:var(--azul); box-shadow:inset 0 0 0 1.5px var(--azul); }
+  .tema-opcao.bloq{ border-style:dashed; }
+  .tema-amostra{ height:26px; border-radius:8px; overflow:hidden; border:1px solid var(--linha-2); display:flex; }
+  .tema-amostra span{ flex:1; }
+  .tema-nome{ font-size:14.5px; font-weight:700; color:var(--azul); }
+  .tema-desc{ font-size:12.5px; color:var(--tinta-2); line-height:1.45; }
+  .tema-status{ font-size:12px; font-weight:700; color:var(--tinta-2); display:flex; align-items:center; gap:5px; margin-top:auto; }
+  .tema-status.liberado{ color:var(--verde); }
+  .tema-status svg{ flex:none; }
+
+  /* Modo de pedir a senha: linha com segmentado */
+  .modo-linha{ display:flex; align-items:center; gap:11px; padding:10px 0; border-top:1px solid var(--linha-2); flex-wrap:wrap; }
+  .modo-linha.primeira{ border-top:none; padding-top:2px; }
+  .modo-nome{ flex:1; min-width:120px; }
+  .modo-nome strong{ display:block; font-size:14px; font-weight:700; color:var(--tinta); }
+  .modo-nome span{ display:block; font-size:12.5px; color:var(--tinta-2); margin-top:1px; }
+  .modo{ display:inline-flex; background:var(--areia); border:1px solid var(--linha); border-radius:999px; padding:3px; gap:2px; }
+  .modo button{
+    font-family:inherit; font-size:12.5px; font-weight:600; color:var(--tinta-2);
+    background:transparent; border:none; border-radius:999px; padding:7px 11px; min-height:36px; cursor:pointer;
+  }
+  .modo button.on{ background:var(--azul); color:#fff; box-shadow:0 2px 6px rgba(21,46,80,.3); }
+
+  /* Geral: linhas com texto + interruptor/botão */
+  .glinha{ display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--linha-2); }
+  .glinha.primeira{ border-top:none; }
+  .glinha .txt{ flex:1; min-width:0; }
+  .glinha .txt b{ display:block; font-size:14px; font-weight:700; color:var(--tinta); }
+  .glinha .txt span{ display:block; font-size:12.5px; color:var(--tinta-2); line-height:1.45; margin-top:1px; }
+  .glinha .campo-grupo{ margin:12px 0 0; width:100%; }
+  select.campo.largo{ width:100%; min-height:44px; padding:10px 12px; font-size:15px; }
+
+  /* Monetização: pill de estado, regras, medidor */
+  .estado-pill{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; border-radius:999px; padding:4px 11px; margin-bottom:10px; }
+  .estado-pill .ponto{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .estado-pill.ativo{ background:#fdf3d7; color:#8a6408; }
+  .estado-pill.ativo .ponto{ background:var(--dourado-2); }
+  .estado-pill.removido{ background:var(--verde-bg); color:var(--verde); }
+  .estado-pill.removido .ponto{ background:var(--verde); }
+  .estado-pill.travado{ background:#eef1f5; color:var(--azul); }
+  .estado-pill.travado .ponto{ background:var(--azul-2); }
+  .regras{ padding-left:18px; font-size:13px; color:var(--tinta-2); line-height:1.6; margin:0 0 12px; }
+  .regras li::marker{ color:var(--dourado-2); }
+  .medidor{ height:8px; border-radius:999px; background:var(--areia-2); margin:4px 0 6px; overflow:hidden; }
+  .medidor .fill{ height:100%; background:var(--dourado); border-radius:999px; }
+  .medidor-txt{ font-size:12.5px; color:var(--tinta-2); margin:0 0 12px; }
+  .ajuda-final{ font-size:13px; color:var(--tinta-2); line-height:1.5; margin:10px 0 0; }
+
+  /* Sobre: lista de linhas */
+  .sobre-linhas{ list-style:none; padding:0; margin:0 0 12px; font-size:14px; color:var(--tinta-2); line-height:1.55; }
+  .sobre-linhas li{ padding:8px 0; border-top:1px solid var(--linha-2); }
+  .sobre-linhas li:first-child{ border-top:none; padding-top:0; }
+  .sobre-linhas b{ color:var(--tinta); }
+
+  /* Rodapé da janela (só na aba Configurações, como no mockup) */
+  .janela-rodape{
+    margin-top:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    font-size:12.5px; color:var(--tinta-2);
+  }
+  .janela-rodape .versao{ margin-right:auto; }
+  .link-discreto{
+    font-size:12.5px; font-weight:600; color:var(--tinta-2); font-family:inherit;
+    text-decoration:underline; text-underline-offset:3px;
+    padding:8px 4px; min-height:36px; background:none; border:none; cursor:pointer;
+    display:inline-flex; align-items:center;
+  }
+  .link-discreto:hover{ color:var(--azul); }
+  .cfg-links{ display:flex; align-items:center; margin-top:6px; }
+
+  /* ===== Modais ===== */
+  .veu{ position:fixed; inset:0; background:rgba(13,31,56,.45); display:none; align-items:center; justify-content:center; z-index:10; }
+  .veu.aberto{ display:flex; }
+  .modal{
+    width:400px; max-width:92vw; background:var(--papel); border:1px solid var(--linha-2);
+    border-radius:16px; padding:20px; box-shadow:0 16px 40px rgba(13,31,56,.35);
+  }
+  .modal h3{ margin:0 0 10px; font-size:16px; font-weight:700; color:var(--azul); }
+  .modal p{ margin:0 0 10px; font-size:13px; color:var(--tinta-2); line-height:1.5; }
+  .modal input.campo{ width:100%; }
+  .modal .acoes{ display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+  .valores{ display:flex; gap:8px; margin:10px 0; }
+  .valores .btn{ flex:1; }
+  .valores .btn.sel{ background:var(--dourado); color:var(--sobre-dourado); border-color:var(--dourado); }
+</style>
+</head>
+<body>
+  <div class="titlebar" id="titlebar">
+    <div class="selo" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5 4.5 5.2v5.6c0 4.9 3.2 8.6 7.5 10.7 4.3-2.1 7.5-5.8 7.5-10.7V5.2L12 2.5z" fill="#152e50"/>
+        <path d="M8.8 11.8 11 14l4.2-4.4" stroke="#fac043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="marca">
+      <strong>RUNElock</strong>
+      <span>by RUNEbyte</span>
+    </div>
+    <div class="espaco"></div>
+    <button id="pill" class="pill" type="button" title="Ligar/desligar a proteção">
+      <span class="ponto"></span><span id="pillTexto">Proteção ativa</span>
+    </button>
+    <div class="win-btns">
+      <button id="winMin" class="win-btn" type="button" title="Minimizar">&#8212;</button>
+      <button id="winMax" class="win-btn" type="button" title="Maximizar">&#9634;</button>
+      <button id="winFechar" class="win-btn fechar" type="button" title="Fechar">&#10005;</button>
+    </div>
+  </div>
+
+  <nav class="abas">
+    <button id="abaApps" class="ativa" type="button">Aplicativos</button>
+    <button id="abaCfg" type="button">Configurações</button>
+  </nav>
+
+  <main>
+    <section id="pagApps">
+      <h2 class="titulo">Aplicativos protegidos</h2>
+      <p class="sub">Ligue a proteção de cada aplicativo. O modo de pedir a senha — <b>toda vez ou uma vez por sessão</b> — e todas as outras opções ficam na aba Configurações.</p>
+
+      <div class="card">
+        <div class="card-cab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>
+          </svg>
+          Meus aplicativos
+        </div>
+        <p class="card-ajuda">Clique em Abrir para abrir o aplicativo de verdade, como se fosse pelo ícone dele — se ele estiver protegido, o RUNElock pede o PIN antes.</p>
+        <div id="lista"></div>
+        <button id="btnAdd" class="btn-add" type="button"><span class="plus">+</span> Adicionar aplicativo</button>
+      </div>
+
+      <div id="banner" class="banner" hidden>
+        <span class="tag">Anúncio</span>
+        <div class="ad-icone" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3z" fill="#fff"/>
+            <path d="M18.6 15.4l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z" fill="#fff" opacity=".75"/>
+          </svg>
+        </div>
+        <div class="ad-texto">
+          <strong>Sua marca aqui</strong>
+          <span>Anúncio leve — só neste rodapé, sem atrapalhar nada.</span>
+        </div>
+        <button id="btnBanner" class="cta" type="button">Saiba mais</button>
+      </div>
+    </section>
+
+    <section id="pagCfg" hidden>
+      <h2 class="titulo">Configurações</h2>
+      <p class="sub">Senha, modo de pedir, comportamento do programa, anúncios, recurso extra, apoio ao desenvolvedor e o Sobre — tudo aqui, fora da tela de aplicativos.</p>
+
+      <div class="card card-ap">
+        <div class="card-cab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.4"/>
+            <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18" stroke="#e5a914" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Aparência
+        </div>
+        <p class="card-ajuda">Quatro temas de cor para o programa inteiro: a janela, a área de trabalho e a tela de senha mudam juntos, na hora. O <b>Clássico</b> é o tema padrão, sempre liberado. Os outros três começam <b>bloqueados</b>: clique num tema com cadeado e escolha — <b>comprar</b> (fica seu para sempre) ou <b>assistir a um anúncio até o fim</b> (libera por 3 dias). No programa de verdade, tema comprado e tema em uso ficam salvos para a próxima vez que abrir.</p>
+        <div class="temas" id="temas"></div>
+      </div>
+
+      <div class="config-grid">
+        <div class="pilha">
+          <div class="card">
+            <div class="card-cab">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+                <path d="M12 2.8a5 5 0 0 0-5 5V11H6.5A2.5 2.5 0 0 0 4 13.5v6A2.5 2.5 0 0 0 6.5 22h11A2.5 2.5 0 0 0 20 19.5v-6A2.5 2.5 0 0 0 17.5 11H17V7.8a5 5 0 0 0-5-5zM9 11V7.8a3 3 0 1 1 6 0V11H9z"/>
+              </svg>
+              Senha de bloqueio
+            </div>
+            <p class="card-ajuda">PIN de 4 a 6 números. Troque aqui e a tela de bloqueio passa a pedir a nova. O PIN atual aparece no cartão Sobre, aqui ao lado.</p>
+            <div id="pinMsg" class="msg"></div>
+            <div class="campo-grupo">
+              <label for="novoPin">Nova senha (PIN)</label>
+              <input id="novoPin" class="campo" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off">
+            </div>
+            <div class="campo-grupo">
+              <label for="confPin">Confirmar nova senha</label>
+              <input id="confPin" class="campo" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off">
+            </div>
+            <button id="btnPin" class="btn primario largo" type="button">Alterar senha</button>
+          </div>
+
+          <div class="card">
+            <div class="card-cab">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+                <path d="M10.5 3.5a4.5 4.5 0 1 0 3.2 7.8L20 17.6V20h-2.6v-2.6H14.8V14.8h-2.4l-1.5-1.5a4.5 4.5 0 0 0-.4-9.8zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>
+              </svg>
+              Modo de pedir a senha
+            </div>
+            <p class="card-ajuda">Toda vez: pede a senha em toda abertura. 1x por sessão: liberou uma vez, só pede de novo quando você bloquear tudo ou reiniciar. Vale por aplicativo:</p>
+            <div id="modos"></div>
+          </div>
+        </div>
+
+        <div class="pilha">
+          <div class="card">
+            <div class="card-cab">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4"/>
+                <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18" stroke="#e5a914" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              Geral
+            </div>
+            <div class="glinha primeira">
+              <div class="txt">
+                <b>Iniciar com o Windows</b>
+                <span>O RUNElock já sobe protegido quando o computador liga.</span>
+              </div>
+              <label class="switch"><input id="chkWin" type="checkbox"><span class="trilho"></span></label>
+            </div>
+            <div class="glinha">
+              <div class="txt">
+                <b>Pedir senha ao abrir o RUNElock</b>
+                <span>Ninguém muda a lista de apps sem a sua senha.</span>
+              </div>
+              <label class="switch"><input id="chkSenhaAbrir" type="checkbox"><span class="trilho"></span></label>
+            </div>
+            <div class="glinha">
+              <div class="txt">
+                <b>Ícone na bandeja do sistema</b>
+                <span>Atalho ao lado do relógio para pausar ou bloquear tudo.</span>
+              </div>
+              <label class="switch"><input id="chkBandeja" type="checkbox"><span class="trilho"></span></label>
+            </div>
+            <div class="glinha">
+              <div class="txt">
+                <b>Pausar a proteção</b>
+                <span>Por 15 minutos os apps abrem sem senha. Depois ela volta sozinha — igual ao menu da bandeja.</span>
+              </div>
+              <button id="btnPausar" class="btn abrir" type="button">Pausar</button>
+            </div>
+            <div class="campo-grupo">
+              <label for="selInatividade">Bloquear de novo após inatividade</label>
+              <select id="selInatividade" class="campo largo">
+                <option value="5">5 minutos</option>
+                <option value="15">15 minutos</option>
+                <option value="30">30 minutos</option>
+                <option value="0">Nunca</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-cab">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/><path d="M12 11v5" stroke="#e5a914" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.3" fill="#e5a914" stroke="none"/>
+              </svg>
+              Sobre
+            </div>
+            <ul class="sobre-linhas" id="sobre"></ul>
+            <button id="btnAjudeSobre" class="btn largo" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+                <path d="M12 20.5S4 15.3 4 9.6C4 6.9 6 5 8.4 5c1.5 0 2.9.8 3.6 2 .7-1.2 2.1-2 3.6-2C18 5 20 6.9 20 9.6c0 5.7-8 10.9-8 10.9z"/>
+              </svg>
+              Ajude o desenvolvedor
+            </button>
+            <div class="cfg-links">
+              <button id="lnkPriv" class="link-discreto" type="button">Política de privacidade</button>
+              <span style="flex:1"></span>
+              <button id="btnSair" class="link-discreto" type="button">Sair do RUNElock</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="monetizacao">
+        <div class="card">
+          <div class="card-cab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+              <path d="M4 9.5A8.5 8.5 0 0 1 19.6 6M20 14.5A8.5 8.5 0 0 1 4.4 18" stroke="#e5a914" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M19.8 2.8v3.4h-3.4M4.2 21.2v-3.4h3.4" stroke="#e5a914" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Anúncios
+          </div>
+          <span class="estado-pill ativo" id="adsPill"><span class="ponto"></span><span id="adsPillTxt">Anúncios ativos</span></span>
+          <ul class="regras">
+            <li>Um banner pequeno no rodapé da tela de Aplicativos e outro no rodapé da tela de senha. Só isso.</li>
+            <li>Sem som, sem piscar, sem pular na frente — e nunca segura o desbloqueio, nem por um segundo.</li>
+            <li>Na bandeja do sistema, nenhum anúncio: o menu fica limpo.</li>
+          </ul>
+          <button id="btnAds" class="btn dourado largo" type="button">Remover anúncios — R$ 14,90</button>
+          <button id="btnRestaurar" class="btn largo" type="button">Restaurar compra</button>
+          <p class="ajuda-final">Compra única pela Microsoft Store. Quem compra também libera os aplicativos ilimitados de vez.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-cab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+              <path d="M12 3.5 14 8l4.9.6-3.6 3.4 1 4.8L12 14.4l-4.3 2.4 1-4.8L5.1 8.6 10 8l2-4.5z"/>
+            </svg>
+            Recurso extra
+          </div>
+          <span class="estado-pill travado" id="extraPill"><span class="ponto"></span><span id="extraPillTxt">Aplicativos ilimitados — bloqueado</span></span>
+          <p class="card-ajuda">No plano grátis, você protege até 4 aplicativos. Assistindo a um anúncio até o fim, libera aplicativos ilimitados por 3 dias — sem pagar nada.</p>
+          <div class="medidor"><div class="fill" id="medFill" style="width:100%"></div></div>
+          <p class="medidor-txt" id="medTxt">4 de 4 aplicativos usados</p>
+          <button id="btnExtra" class="btn primario largo" type="button">Assistir anúncio e liberar por 3 dias</button>
+          <p class="ajuda-final">Esse é o único anúncio cronometrado — e só aparece quando você pede, aqui neste botão.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-cab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+              <path d="M12 20.5S4 15.3 4 9.6C4 6.9 6 5 8.4 5c1.5 0 2.9.8 3.6 2 .7-1.2 2.1-2 3.6-2C18 5 20 6.9 20 9.6c0 5.7-8 10.9-8 10.9z"/>
+            </svg>
+            Ajude o desenvolvedor
+          </div>
+          <p class="card-ajuda">O RUNElock é feito por uma pessoa só, na RUNEbyte. Se ele te ajuda no dia a dia e sobrar uma boa vontade, um Pix de qualquer valor mantém o projeto vivo.</p>
+          <p class="card-ajuda">Sem cobrança, sem contagem regressiva e sem culpa: quem não doa usa tudo do mesmo jeito. E quem doa não ganha recurso — ganha o nosso muito obrigado.</p>
+          <button id="btnPix" class="btn largo" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+              <path d="M12 20.5S4 15.3 4 9.6C4 6.9 6 5 8.4 5c1.5 0 2.9.8 3.6 2 .7-1.2 2.1-2 3.6-2C18 5 20 6.9 20 9.6c0 5.7-8 10.9-8 10.9z"/>
+            </svg>
+            Fazer uma doação via Pix
+          </button>
+        </div>
+      </div>
+
+      <div class="janela-rodape">
+        <span class="versao" id="rodapeVersao">RUNElock 0.5.0 · by RUNEbyte</span>
+        <button id="lnkAjude" class="link-discreto" type="button">Ajude o desenvolvedor</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="veuPix" class="veu">
+    <div class="modal">
+      <h3>Doar com Pix</h3>
+      <p>Doação voluntária para a RUNEbyte — não libera nenhum recurso. Código fictício, só para teste da tela:</p>
+      <input id="pixCodigo" class="campo" type="text" readonly value="runebyte-doacao-ficticio-0001-teste">
+      <div class="valores">
+        <button class="btn" type="button" data-v="5">R$ 5</button>
+        <button class="btn" type="button" data-v="10">R$ 10</button>
+        <button class="btn" type="button" data-v="20">R$ 20</button>
+      </div>
+      <input id="pixValor" class="campo" type="text" inputmode="decimal" placeholder="Outro valor (R$)">
+      <div class="acoes">
+        <button id="btnCopiarPix" class="btn" type="button">Copiar código</button>
+        <button id="btnFecharPix" class="btn primario" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="veuAviso" class="veu">
+    <div class="modal">
+      <h3 id="avisoTitulo">RUNElock</h3>
+      <p id="avisoTexto"></p>
+      <div class="acoes">
+        <button id="btnFecharAviso" class="btn primario" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var E = null; // estado vindo do C#
+  var ponte = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
+  function enviar(obj){ if (ponte) ponte.postMessage(JSON.stringify(obj)); }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function aviso(texto){
+    $("avisoTexto").textContent = texto;
+    $("veuAviso").classList.add("aberto");
+  }
+  $("btnFecharAviso").addEventListener("click", function(){ $("veuAviso").classList.remove("aberto"); });
+
+  /* ===== Barra de título: arrastar e botões da janela ===== */
+  $("titlebar").addEventListener("mousedown", function(e){
+    if (e.target.closest(".pill") || e.target.closest(".win-btn")) return;
+    if (e.button === 0) enviar({ tipo:"janela", acao:"arrastar" });
+  });
+  $("titlebar").addEventListener("dblclick", function(e){
+    if (e.target.closest(".pill") || e.target.closest(".win-btn")) return;
+    enviar({ tipo:"janela", acao:"maximizar" });
+  });
+  $("winMin").addEventListener("click", function(){ enviar({ tipo:"janela", acao:"minimizar" }); });
+  $("winMax").addEventListener("click", function(){ enviar({ tipo:"janela", acao:"maximizar" }); });
+  $("winFechar").addEventListener("click", function(){ enviar({ tipo:"janela", acao:"fechar" }); });
+
+  /* Pill de proteção: mostra o estado e liga/desliga com um clique */
+  $("pill").addEventListener("click", function(){
+    if (!E) return;
+    if (E.protegendo && E.pausado) enviar({ tipo:"reativar" });
+    else enviar({ tipo:"protecao" });
+  });
+
+  /* ===== Abas ===== */
+  function mostrarAba(cfg){
+    $("pagApps").hidden = cfg;
+    $("pagCfg").hidden = !cfg;
+    $("abaApps").classList.toggle("ativa", !cfg);
+    $("abaCfg").classList.toggle("ativa", cfg);
+    document.querySelector("main").scrollTop = 0;
+    reportarAltura();
+  }
+
+  /* A janela abraça o conteúdo: a página mede a altura natural da aba
+     visível e o C# redimensiona a janela (limitado à área útil da tela). */
+  function reportarAltura(){
+    var sec = $("pagCfg").hidden ? $("pagApps") : $("pagCfg");
+    var h = document.querySelector(".titlebar").offsetHeight
+          + document.querySelector("nav.abas").offsetHeight
+          + 20 + sec.offsetHeight + 22;
+    enviar({ tipo:"altura", px: Math.ceil(h) });
+  }
+  $("abaApps").addEventListener("click", function(){ mostrarAba(false); });
+  $("abaCfg").addEventListener("click", function(){ mostrarAba(true); });
+
+  /* ===== Tiles dos aplicativos (cor por aplicativo, inicial em branco) ===== */
+  var CORES = {
+    claude:"#d97757", whatsapp:"#1faa55", msedge:"#1b6ac9", edge:"#1b6ac9",
+    outlook:"#185abd", notepad:"#152e50"
+  };
+  var DESCRICOES = {
+    classico: "Azul-marinho e dourado — o visual da RUNEbyte.",
+    noturno: "Tudo escuro, em tons de grafite — para usar à noite sem cansar a vista.",
+    oceano: "Verde-azulado com destaque menta. Mais leve e fresco.",
+    ametista: "Roxo com destaque rosa, para sair do azul de sempre."
+  };
+  var PALETA = ["#7a5af8","#0e9384","#dc6803","#175cd3","#b54708","#067647","#363f72"];
+  function corDoApp(a){
+    if (CORES[a.processo]) return CORES[a.processo];
+    var h = 0;
+    for (var i = 0; i < a.processo.length; i++) h = (h * 31 + a.processo.charCodeAt(i)) >>> 0;
+    return PALETA[h % PALETA.length];
+  }
+
+  /* ===== Render do estado ===== */
+  function render(){
+    if (!E) return;
+    document.documentElement.setAttribute("data-tema", E.tema);
+
+    /* Pill da barra de título */
+    var pill = $("pill");
+    pill.classList.toggle("pausada", !!(E.protegendo && E.pausado));
+    pill.classList.toggle("desligada", !E.protegendo);
+    $("pillTexto").textContent =
+      !E.protegendo ? "Proteção desligada" :
+      E.pausado ? "Proteção pausada" : "Proteção ativa";
+
+    /* Lista de aplicativos (sem seletor de modo aqui — o modo fica nas Configurações) */
+    var lista = $("lista");
+    lista.innerHTML = "";
+    if (!E.apps.length){
+      var v = document.createElement("div");
+      v.className = "vazio";
+      v.textContent = "Nenhum aplicativo protegido. Use o botão Adicionar aplicativo.";
+      lista.appendChild(v);
+    }
+    E.apps.forEach(function(a, idx){
+      var linha = document.createElement("div");
+      linha.className = "linha-app" + (idx === 0 ? " primeira" : "") + (a.ativo ? "" : " off");
+      linha.innerHTML =
+        '<div class="tile" style="background:' + corDoApp(a) + '">' + esc((a.nome || "?").charAt(0).toUpperCase()) + '</div>' +
+        '<div class="app-info"><strong>' + esc(a.nome) + '</strong><span>' + esc(a.processo) + '.exe</span></div>' +
+        '<button class="btn-abrir" type="button">Abrir</button>' +
+        '<label class="switch"><input type="checkbox"' + (a.ativo ? " checked" : "") + '><span class="trilho"></span></label>' +
+        '<button class="btn-rem" type="button" title="Remover">&#10005;</button>';
+      linha.querySelector(".btn-abrir").addEventListener("click", function(){ enviar({ tipo:"abrir", processo:a.processo }); });
+      var chk = linha.querySelector(".switch input");
+      chk.addEventListener("change", function(){ enviar({ tipo:"ativo", processo:a.processo, ativo:chk.checked }); });
+      linha.querySelector(".btn-rem").addEventListener("click", function(){ enviar({ tipo:"remover", processo:a.processo }); });
+      lista.appendChild(linha);
+    });
+
+    /* Banner: só com anúncios ligados (nesta build de teste, removidos) */
+    $("banner").hidden = !!E.anunciosRemovidos;
+
+    /* Configurações — Geral */
+    $("chkWin").checked = !!E.iniciarComWindows;
+    $("chkSenhaAbrir").checked = !!E.pedirSenhaAoAbrir;
+    $("chkBandeja").checked = !!E.mostrarBandeja;
+    $("btnPausar").textContent = E.pausado ? "Reativar" : "Pausar";
+    $("selInatividade").value = String(E.inatividade == null ? 15 : E.inatividade);
+
+    /* Configurações — Modo de pedir a senha (por aplicativo) */
+    var modos = $("modos");
+    modos.innerHTML = "";
+    if (!E.apps.length){
+      var mv = document.createElement("div");
+      mv.className = "vazio";
+      mv.textContent = "Nenhum aplicativo protegido.";
+      modos.appendChild(mv);
+    }
+    E.apps.forEach(function(a, idx){
+      var l = document.createElement("div");
+      l.className = "modo-linha" + (idx === 0 ? " primeira" : "");
+      l.innerHTML =
+        '<div class="tile" style="background:' + corDoApp(a) + '">' + esc((a.nome || "?").charAt(0).toUpperCase()) + '</div>' +
+        '<div class="modo-nome"><strong>' + esc(a.nome) + '</strong><span>' + esc(a.processo) + '.exe' + (a.ativo ? "" : " · proteção desligada") + '</span></div>' +
+        '<div class="modo" role="group" aria-label="Modo de pedir a senha">' +
+          '<button type="button" data-modo="todavez">Toda vez</button>' +
+          '<button type="button" data-modo="sessao">1x por sessão</button>' +
+        '</div>';
+      l.querySelectorAll(".modo button").forEach(function(b){
+        var on = b.getAttribute("data-modo") === a.modo;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.addEventListener("click", function(){ enviar({ tipo:"modo", processo:a.processo, modo:b.getAttribute("data-modo") }); });
+      });
+      modos.appendChild(l);
+    });
+
+    /* Configurações — Temas */
+    var temas = $("temas");
+    temas.innerHTML = "";
+    var CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var LOCK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8a5 5 0 0 0-5 5V11H6.5A2.5 2.5 0 0 0 4 13.5v6A2.5 2.5 0 0 0 6.5 22h11A2.5 2.5 0 0 0 20 19.5v-6A2.5 2.5 0 0 0 17.5 11H17V7.8a5 5 0 0 0-5-5zM9 11V7.8a3 3 0 1 1 6 0V11H9z"/></svg>';
+    E.temas.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tema-opcao" + (t.atual ? " sel" : "") + (t.liberado ? "" : " bloq");
+      var statusTxt, statusCls;
+      if (t.atual && t.id === "classico"){ statusTxt = "Tema padrão — sempre liberado"; statusCls = " liberado"; }
+      else if (t.atual){ statusTxt = "Em uso"; statusCls = " liberado"; }
+      else if (t.liberado){ statusTxt = "Liberado"; statusCls = " liberado"; }
+      else { statusTxt = "Bloqueado — toque para desbloquear"; statusCls = ""; }
+      b.innerHTML =
+        '<span class="tema-amostra"><span style="background:' + t.amostra1 + '"></span><span style="background:' + t.amostra2 + '"></span><span style="background:' + t.amostra3 + '"></span></span>' +
+        '<span class="tema-nome">' + esc(t.nome) + '</span>' +
+        '<span class="tema-desc">' + esc(DESCRICOES[t.id] || "") + '</span>' +
+        '<span class="tema-status' + statusCls + '">' + (t.liberado ? CHECK : LOCK) + esc(statusTxt) + '</span>';
+      b.setAttribute("aria-pressed", t.atual ? "true" : "false");
+      b.addEventListener("click", function(){
+        if (t.liberado) enviar({ tipo:"tema", id:t.id });
+        else aviso("Na versão da Loja, este tema é liberado comprando ou assistindo ao anúncio premiado. Nesta build de teste todos os temas já vêm ativados.");
+      });
+      temas.appendChild(b);
+    });
+
+    /* Configurações — Anúncios / recurso extra */
+    var adsPill = $("adsPill");
+    if (E.modoTeste){
+      adsPill.className = "estado-pill removido";
+      $("adsPillTxt").textContent = "Anúncios removidos";
+      $("btnAds").disabled = true;
+      $("btnRestaurar").disabled = true;
+      $("extraPill").className = "estado-pill removido";
+      $("extraPillTxt").textContent = "Aplicativos ilimitados — liberado";
+      $("medFill").style.width = "100%";
+      $("medTxt").textContent = E.apps.length + (E.apps.length === 1 ? " aplicativo protegido" : " aplicativos protegidos") + " — ilimitado nesta versão de teste";
+      $("btnExtra").disabled = true;
+    } else if (E.anunciosRemovidos){
+      adsPill.className = "estado-pill removido";
+      $("adsPillTxt").textContent = "Anúncios removidos";
+      $("btnAds").disabled = true;
+      $("btnRestaurar").disabled = false;
+      $("extraPill").className = "estado-pill removido";
+      $("extraPillTxt").textContent = "Aplicativos ilimitados — liberado";
+      $("medFill").style.width = "100%";
+      $("medTxt").textContent = E.apps.length + " aplicativos protegidos — sem limite";
+      $("btnExtra").disabled = true;
+    } else {
+      adsPill.className = "estado-pill ativo";
+      $("adsPillTxt").textContent = "Anúncios ativos";
+      $("btnAds").disabled = false;
+      $("btnRestaurar").disabled = false;
+      var ilim = !!E.ilimitado;
+      $("extraPill").className = "estado-pill " + (ilim ? "removido" : "travado");
+      $("extraPillTxt").textContent = ilim ? "Aplicativos ilimitados — liberado" : "Aplicativos ilimitados — bloqueado";
+      $("medFill").style.width = Math.min(100, Math.round(100 * E.apps.length / Math.max(1, E.limite))) + "%";
+      $("medTxt").textContent = E.apps.length + " de " + E.limite + " aplicativos usados";
+      $("btnExtra").disabled = ilim;
+    }
+
+    /* Configurações — Sobre e rodapé */
+    var temaAtualNome = E.tema;
+    E.temas.forEach(function(t){ if (t.atual) temaAtualNome = t.nome; });
+    var liberados = 0;
+    E.temas.forEach(function(t){ if (t.liberado) liberados++; });
+    $("sobre").innerHTML =
+      "<li><b>RUNElock " + esc(E.versao) + "</b> (teste completo) — senha nos aplicativos que você escolher, direto no seu usuário do Windows.</li>" +
+      "<li>Feito por: <b>RUNEbyte</b></li>" +
+      "<li>Tema atual: <b>" + esc(temaAtualNome) + "</b></li>" +
+      "<li>Temas: <b>" + liberados + " de " + E.temas.length + " liberados</b></li>" +
+      "<li>PIN atual: <b>" + esc(E.pin) + "</b></li>" +
+      "<li>Anúncios: <b>" + (E.anunciosRemovidos ? "removidos" : "ativos — banner leve na tela de Aplicativos e na tela de senha") + "</b></li>" +
+      "<li>Recurso extra: <b>" + (E.ilimitado ? "aplicativos ilimitados liberados" : "aplicativos ilimitados bloqueados no plano grátis") + "</b></li>";
+    $("rodapeVersao").textContent = "RUNElock " + E.versao + " · by RUNEbyte";
+    reportarAltura();
+    setTimeout(reportarAltura, 80);
+  }
+
+  /* ===== Ações ===== */
+  $("btnAdd").addEventListener("click", function(){
+    if (E && !E.modoTeste && !E.ilimitado && E.apps.length >= E.limite){
+      mostrarAba(true);
+      aviso("O plano grátis protege até " + E.limite + " aplicativos. Para adicionar mais, libere os aplicativos ilimitados no Recurso extra, aqui nas Configurações.");
+      return;
+    }
+    enviar({ tipo:"adicionar" });
+  });
+  $("btnBanner").addEventListener("click", function(){ aviso("Anúncio de demonstração — na versão da Loja, este espaço leva à página do anunciante."); });
+  $("btnPausar").addEventListener("click", function(){
+    if (E && E.pausado) enviar({ tipo:"reativar" });
+    else enviar({ tipo:"pausar", minutos: 15 });
+  });
+  $("chkSenhaAbrir").addEventListener("change", function(){ enviar({ tipo:"geralSenha", ativo: $("chkSenhaAbrir").checked }); });
+  $("chkBandeja").addEventListener("change", function(){ enviar({ tipo:"geralBandeja", ativo: $("chkBandeja").checked }); });
+  $("selInatividade").addEventListener("change", function(){ enviar({ tipo:"inatividade", minutos: parseInt($("selInatividade").value, 10) || 0 }); });
+  $("chkWin").addEventListener("change", function(){ enviar({ tipo:"iniciarWindows", ativo: $("chkWin").checked }); });
+  function pinErro(txt){
+    $("pinMsg").className = "msg mostrar erro";
+    $("pinMsg").textContent = txt;
+  }
+  $("btnPin").addEventListener("click", function(){
+    var novo = $("novoPin").value.replace(/\s+/g, "");
+    var conf = $("confPin").value.replace(/\s+/g, "");
+    if (!/^\d{4,6}$/.test(novo)){ pinErro("O PIN precisa de 4 a 6 números."); return; }
+    if (novo !== conf){ pinErro("A confirmação não bate com a nova senha. Digite as duas iguais."); return; }
+    enviar({ tipo:"pin", novo: novo });
+  });
+  $("btnAds").addEventListener("click", function(){ aviso("Compra simulada da Microsoft Store — nesta build de teste os anúncios já vêm removidos."); });
+  $("btnRestaurar").addEventListener("click", function(){ aviso("Nenhuma compra para restaurar nesta build de teste."); });
+  $("btnExtra").addEventListener("click", function(){ aviso("Nesta build de teste os aplicativos já são ilimitados."); });
+  $("lnkPriv").addEventListener("click", function(){ enviar({ tipo:"privacidade" }); });
+  $("btnSair").addEventListener("click", function(){ enviar({ tipo:"sair" }); });
+  $("lnkAjude").addEventListener("click", function(){ $("veuPix").classList.add("aberto"); });
+  $("btnAjudeSobre").addEventListener("click", function(){ $("veuPix").classList.add("aberto"); });
+
+  /* Pix (modal só visual, igual ao mockup) */
+  $("btnPix").addEventListener("click", function(){ $("veuPix").classList.add("aberto"); });
+  $("btnFecharPix").addEventListener("click", function(){ $("veuPix").classList.remove("aberto"); });
+  document.querySelectorAll(".valores .btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".valores .btn").forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      $("pixValor").value = b.getAttribute("data-v");
+    });
+  });
+  $("btnCopiarPix").addEventListener("click", function(){
+    var campo = $("pixCodigo");
+    campo.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    if (navigator.clipboard) { try { navigator.clipboard.writeText(campo.value); } catch (e) {} }
+    aviso("Código Pix (fictício) copiado.");
+  });
+
+  /* ===== Mensagens do C# ===== */
+  if (ponte){
+    ponte.addEventListener("message", function(ev){
+      var m = ev.data;
+      if (!m || !m.tipo) return;
+      if (m.tipo === "estado"){ E = m; render(); }
+      else if (m.tipo === "pinResultado"){
+        $("pinMsg").className = "msg mostrar " + (m.ok ? "ok" : "erro");
+        $("pinMsg").textContent = m.msg || "";
+        if (m.ok){ $("novoPin").value = ""; $("confPin").value = ""; }
+      }
+      else if (m.tipo === "aviso"){ aviso(m.msg || ""); }
+    });
+  }
+  enviar({ tipo:"pronto" });
+</script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="classico">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalação do RUNElock</title>
+<style>
+  /* ===== Tokens do mockup aprovado — os mesmos do aplicativo (ui.html) ===== */
+  :root{
+    color-scheme: light;
+    --areia:#f4f1ea; --areia-2:#ece5d5; --papel:#fffdf7; --branco:#ffffff;
+    --azul:#152e50; --azul-2:#1e4069; --azul-3:#0d1f38;
+    --dourado:#fac043; --dourado-2:#e5a914; --sobre-dourado:#152e50;
+    --tinta:#1c2733; --tinta-2:#5a6672;
+    --linha:#ddd3bd; --linha-2:#e8e1cf;
+    --verde:#1e8a4c; --verde-bg:#e3f3e8; --vermelho:#c0392b;
+    --switch-off:#c9c2ae; --raio:16px;
+    --titulo:linear-gradient(120deg,#1e4069,#152e50 55%,#0d1f38);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    color:var(--tinta); background:var(--areia);
+    display:flex; flex-direction:column; overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-thumb{ background:var(--switch-off); border-radius:5px; border:2px solid transparent; background-clip:content-box; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--dourado-2); outline-offset:1px; }
+
+  /* ===== Barra de título (a do mockup, desenhada na página) ===== */
+  .titlebar{
+    flex:none; display:flex; align-items:center; gap:10px;
+    padding:8px 8px 8px 14px; background:var(--titulo); color:#fff;
+  }
+  .selo{
+    width:28px; height:28px; border-radius:8px; background:var(--dourado);
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .marca{ line-height:1.1; }
+  .marca strong{ display:block; font-size:15px; font-weight:700; color:#fff; }
+  .marca span{ display:block; font-size:12px; color:#b9c8dc; margin-top:1px; }
+  .titlebar .espaco{ flex:1; }
+  .pill{
+    display:inline-flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.30);
+    border-radius:999px; padding:5px 12px; color:#fff;
+    font-size:12.5px; font-weight:600; font-family:inherit;
+  }
+  .win-btns{ display:flex; margin-left:2px; }
+  .win-btn{
+    width:42px; height:36px; border:none; background:transparent; color:#dbe6f3;
+    font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .win-btn:hover{ background:rgba(255,255,255,.12); }
+  .win-btn.fechar{ border-radius:0 14px 0 8px; }
+  .win-btn.fechar:hover{ background:#c42b1c; color:#fff; }
+
+  /* ===== Corpo ===== */
+  main{ flex:1; overflow-y:auto; padding:20px 22px 22px; }
+  h2.titulo{ margin:0; font-size:20px; font-weight:700; color:var(--azul); }
+  .sub{ margin:8px 0 18px; font-size:14px; line-height:1.5; color:var(--tinta-2); }
+  .sub b{ color:var(--tinta); font-weight:700; }
+  .versao{ margin-top:14px; font-size:12.5px; color:var(--tinta-2); }
+
+  /* ===== Cartões ===== */
+  .card{
+    background:var(--branco); border:1px solid var(--linha-2); border-radius:var(--raio);
+    padding:16px; margin-bottom:16px;
+  }
+  .card-cab{
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--azul);
+  }
+  .card-ajuda{ margin:8px 0 2px; font-size:13px; line-height:1.5; color:var(--tinta-2); }
+  .card p.texto{ margin:8px 0 0; font-size:13.5px; line-height:1.55; color:var(--tinta-2); }
+  .card p.texto:first-of-type{ margin-top:10px; }
+  .card p.texto b{ color:var(--tinta); }
+
+  /* ===== Campos e botões (os do aplicativo) ===== */
+  input.campo{
+    background:var(--papel); border:1px solid var(--linha); border-radius:10px;
+    padding:9px 12px; min-height:40px; font-family:inherit; font-size:14px; color:var(--tinta);
+    -webkit-user-select:text; user-select:text;
+  }
+  input.campo:focus{ outline:none; border-color:var(--dourado-2); }
+  .btn-sec{
+    background:var(--papel); border:1px solid var(--linha); color:var(--azul);
+    font-size:13.5px; font-weight:700; border-radius:10px; padding:9px 13px; min-height:40px; cursor:pointer;
+  }
+  .btn-sec:hover{ border-color:var(--dourado-2); }
+  .pasta-linha{ display:flex; gap:8px; margin-top:10px; }
+  .pasta-linha input.campo{ flex:1; min-width:0; }
+
+  /* ===== Linhas de opção com interruptor ===== */
+  .opcao{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--linha-2); }
+  .opcao.primeira{ border-top:none; padding-top:4px; }
+  .opcao .txt{ flex:1; min-width:0; }
+  .opcao .txt strong{ display:block; font-size:15px; font-weight:700; color:var(--tinta); }
+  .opcao .txt span{ display:block; font-size:12.5px; color:var(--tinta-2); margin-top:1px; line-height:1.45; }
+
+  /* Interruptor do mockup: área 52×36, trilho 46×26, knob 20 (3px → 23px) */
+  .switch{
+    width:52px; height:36px; flex:none; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .switch input{ position:absolute; opacity:0; width:0; height:0; }
+  .switch .trilho{
+    position:relative; width:46px; height:26px; border-radius:999px;
+    background:var(--switch-off); transition:background .18s; flex:none;
+  }
+  .switch .trilho::after{
+    content:""; position:absolute; top:3px; left:3px; width:20px; height:20px;
+    border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.30);
+    transition:left .18s;
+  }
+  .switch input:checked + .trilho{ background:var(--verde); }
+  .switch input:checked + .trilho::after{ left:23px; }
+  .switch input:focus-visible + .trilho{ outline:2px solid var(--dourado-2); outline-offset:2px; }
+
+  /* ===== Barra de progresso desenhada (nada da barra verde do Windows) ===== */
+  .prog-linha{ display:flex; align-items:center; gap:12px; margin-top:12px; }
+  .prog{
+    flex:1; height:14px; border-radius:999px; background:var(--linha-2); overflow:hidden;
+  }
+  .prog .fill{
+    height:100%; width:0%; background:var(--dourado); border-radius:999px;
+    transition:width .3s ease;
+  }
+  .prog-pct{ width:40px; text-align:right; font-size:13px; font-weight:700; color:var(--tinta-2); flex:none; }
+  .passo-texto{ margin:12px 0 0; font-size:13.5px; color:var(--tinta); min-height:20px; }
+
+  /* ===== Sucesso ===== */
+  .sucesso{ display:flex; gap:14px; align-items:flex-start; }
+  .sucesso .bola{
+    width:44px; height:44px; border-radius:50%; background:var(--verde-bg); flex:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sucesso .txt strong{ display:block; font-size:15px; font-weight:700; color:var(--tinta); }
+  .sucesso .txt span{ display:block; font-size:13px; line-height:1.5; color:var(--tinta-2); margin-top:2px; }
+  .sucesso .txt span b{ color:var(--tinta); }
+
+  /* ===== Rodapé de navegação (claro, botões inteiros à direita) ===== */
+  footer.nav{
+    flex:none; display:flex; align-items:center; justify-content:flex-end; gap:8px;
+    background:var(--areia-2); border-top:1px solid var(--linha);
+    padding:12px 22px;
+  }
+  .btn-nav{
+    min-height:44px; min-width:108px; padding:10px 18px;
+    font-size:14px; font-weight:700; border-radius:10px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .btn-nav.sec{ background:var(--papel); border:1px solid var(--linha); color:var(--azul); }
+  .btn-nav.sec:hover{ border-color:var(--dourado-2); }
+  .btn-nav.gold{ background:var(--dourado); border:1px solid var(--dourado); color:var(--sobre-dourado); }
+  .btn-nav.gold:hover{ background:var(--dourado-2); border-color:var(--dourado-2); }
+  .btn-nav[disabled]{ opacity:.55; cursor:default; }
+  .btn-nav.sec[disabled]:hover{ border-color:var(--linha); }
+  .btn-nav.gold[disabled]:hover{ background:var(--dourado); border-color:var(--dourado); }
+</style>
+</head>
+<body>
+  <div class="titlebar" id="titlebar">
+    <div class="selo" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5 4.5 5.2v5.6c0 4.9 3.2 8.6 7.5 10.7 4.3-2.1 7.5-5.8 7.5-10.7V5.2L12 2.5z" fill="#152e50"/>
+        <path d="M8.8 11.8 11 14l4.2-4.4" stroke="#fac043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="marca">
+      <strong>RUNElock</strong>
+      <span>Instalação · by RUNEbyte</span>
+    </div>
+    <div class="espaco"></div>
+    <span class="pill"><span id="pillTexto">Passo 1 de 5</span></span>
+    <div class="win-btns">
+      <button id="winMin" class="win-btn" type="button" title="Minimizar">&#8212;</button>
+      <button id="winFechar" class="win-btn fechar" type="button" title="Fechar">&#10005;</button>
+    </div>
+  </div>
+
+  <main id="corpo">
+    <!-- 1) Boas-vindas -->
+    <section class="passo" id="passo0">
+      <h2 class="titulo">Bem-vindo ao instalador do RUNElock</h2>
+      <p class="sub">Este assistente instala o RUNElock neste computador, <b>só para o seu usuário</b> — não precisa de administrador.</p>
+      <div class="card">
+        <div class="card-cab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+            <path d="M12 2.5 4.5 5.2v5.6c0 4.9 3.2 8.6 7.5 10.7 4.3-2.1 7.5-5.8 7.5-10.7V5.2L12 2.5z"/>
+          </svg>
+          O que é o RUNElock
+        </div>
+        <p class="texto">O RUNElock <b>bloqueia os aplicativos que você escolher com um PIN</b>: toda vez que um aplicativo protegido abrir, a tela de bloqueio aparece e só libera com a sua senha.</p>
+        <p class="texto">Nesta versão de teste completo, todos os temas e funções já vêm ativados — sem anúncios, sem compras e sem limites.</p>
+        <p class="texto">Clique em <b>Avançar</b> para continuar.</p>
+      </div>
+      <p class="versao">RUNEbyte · versão <span id="versaoTxt">0.5.0</span> (teste completo)</p>
+    </section>
+
+    <!-- 2) Pasta de instalação -->
+    <section class="passo" id="passo1" hidden>
+      <h2 class="titulo">Pasta de instalação</h2>
+      <p class="sub">O RUNElock será instalado nesta pasta. Se quiser, troque pela pasta que preferir:</p>
+      <div class="card">
+        <div class="card-cab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+            <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h5l2 2.5h8A1.5 1.5 0 0 1 21 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13z"/>
+          </svg>
+          Onde instalar
+        </div>
+        <div class="pasta-linha">
+          <input id="txtPasta" class="campo" type="text" spellcheck="false" autocomplete="off">
+          <button id="btnProcurar" class="btn-sec" type="button">Procurar...</button>
+        </div>
+        <p class="card-ajuda">A instalação é só para o seu usuário — nada é gravado em pastas do sistema.</p>
+      </div>
+    </section>
+
+    <!-- 3) Opções -->
+    <section class="passo" id="passo2" hidden>
+      <h2 class="titulo">Opções de instalação</h2>
+      <p class="sub">Ligue o que você quer criar junto com a instalação:</p>
+      <div class="card">
+        <div class="card-cab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+            <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 7.5zm0 9A2.5 2.5 0 0 1 6.5 14h11a2.5 2.5 0 0 1 0 5h-11A2.5 2.5 0 0 1 4 16.5z" opacity=".45"/>
+            <circle cx="15.5" cy="7.5" r="1.6" fill="#fffdf7"/><circle cx="8.5" cy="16.5" r="1.6" fill="#fffdf7"/>
+          </svg>
+          Atalhos e inicialização
+        </div>
+        <div class="opcao primeira">
+          <div class="txt">
+            <strong>Atalho na área de trabalho</strong>
+            <span>Um ícone do RUNElock na sua área de trabalho.</span>
+          </div>
+          <label class="switch" title="Atalho na área de trabalho">
+            <input type="checkbox" id="swDesktop" checked><span class="trilho"></span>
+          </label>
+        </div>
+        <div class="opcao">
+          <div class="txt">
+            <strong>Atalho no Menu Iniciar</strong>
+            <span>O RUNElock aparece na lista de programas do Windows.</span>
+          </div>
+          <label class="switch" title="Atalho no Menu Iniciar">
+            <input type="checkbox" id="swMenu" checked><span class="trilho"></span>
+          </label>
+        </div>
+        <div class="opcao">
+          <div class="txt">
+            <strong>Iniciar com o Windows</strong>
+            <span>O RUNElock abre na bandeja ao ligar o computador, já protegendo.</span>
+          </div>
+          <label class="switch" title="Iniciar com o Windows">
+            <input type="checkbox" id="swWindows" checked><span class="trilho"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4) Instalando -->
+    <section class="passo" id="passo3" hidden>
+      <h2 class="titulo">Instalando...</h2>
+      <p class="sub">Aguarde enquanto o RUNElock é instalado neste computador.</p>
+      <div class="card">
+        <div class="card-cab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e5a914" aria-hidden="true">
+            <path d="M12 3v10.2m0 0 3.6-3.6M12 13.2 8.4 9.6" stroke="#e5a914" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-1.5" stroke="#e5a914" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          Progresso da instalação
+        </div>
+        <div class="prog-linha">
+          <div class="prog"><div class="fill" id="progFill"></div></div>
+          <span class="prog-pct" id="progPct">0%</span>
+        </div>
+        <p class="passo-texto" id="passoTexto">Preparando...</p>
+      </div>
+    </section>
+
+    <!-- 5) Concluído -->
+    <section class="passo" id="passo4" hidden>
+      <h2 class="titulo">Instalação concluída</h2>
+      <p class="sub">O RUNElock foi instalado e já está pronto para proteger seus aplicativos.</p>
+      <div class="card">
+        <div class="sucesso">
+          <div class="bola" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12.8 9.8 17.5 19 7" stroke="#1e8a4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="txt">
+            <strong>Tudo pronto!</strong>
+            <span>PIN inicial: <b>1234</b> — troque na aba Configurações do programa.</span>
+          </div>
+        </div>
+        <div class="opcao">
+          <div class="txt">
+            <strong>Abrir o RUNElock agora</strong>
+            <span>A tela do RUNElock abre assim que você clicar em Concluir.</span>
+          </div>
+          <label class="switch" title="Abrir o RUNElock agora">
+            <input type="checkbox" id="swAbrir" checked><span class="trilho"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nav">
+    <button id="btnVoltar" class="btn-nav sec" type="button">Voltar</button>
+    <button id="btnAvancar" class="btn-nav gold" type="button">Avançar</button>
+    <button id="btnCancelar" class="btn-nav sec" type="button">Cancelar</button>
+  </footer>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var passo = 0;
+
+  function enviar(obj) {
+    try { window.chrome.webview.postMessage(JSON.stringify(obj)); } catch (e) { /* sem ponte (verificação) */ }
+  }
+
+  function irPara(n) {
+    passo = n;
+    for (var i = 0; i < 5; i++) $("passo" + i).hidden = i !== n;
+    $("pillTexto").textContent = "Passo " + (n + 1) + " de 5";
+    $("btnVoltar").disabled = (n === 0 || n === 3 || n === 4);
+    $("btnVoltar").style.visibility = (n === 4) ? "hidden" : "visible";
+    $("btnCancelar").style.visibility = (n === 4) ? "hidden" : "visible";
+    $("btnCancelar").disabled = (n === 3);
+    $("btnAvancar").disabled = (n === 3);
+    $("btnAvancar").textContent = (n === 2) ? "Instalar" : (n === 4) ? "Concluir" : "Avançar";
+    $("corpo").scrollTop = 0;
+  }
+
+  function progresso(pct, msg) {
+    if (passo !== 3) irPara(3);
+    $("progFill").style.width = pct + "%";
+    $("progPct").textContent = pct + "%";
+    if (msg) $("passoTexto").textContent = msg;
+  }
+
+  $("btnVoltar").addEventListener("click", function () {
+    if (passo === 1 || passo === 2) irPara(passo - 1);
+  });
+
+  $("btnAvancar").addEventListener("click", function () {
+    if (passo < 2) { irPara(passo + 1); return; }
+    if (passo === 2) {
+      progresso(0, "Preparando...");
+      irPara(3);
+      enviar({
+        tipo: "instalar",
+        pasta: $("txtPasta").value.replace(/\s+$/, ""),
+        desktop: $("swDesktop").checked,
+        menu: $("swMenu").checked,
+        windows: $("swWindows").checked
+      });
+      return;
+    }
+    if (passo === 4) {
+      enviar({ tipo: "concluir", abrirAgora: $("swAbrir").checked });
+    }
+  });
+
+  $("btnCancelar").addEventListener("click", function () { enviar({ tipo: "cancelar" }); });
+  $("btnProcurar").addEventListener("click", function () {
+    enviar({ tipo: "procurar", pasta: $("txtPasta").value });
+  });
+
+  /* Janela sem borda: arrastar pela barra de título (menos nos botões) */
+  $("titlebar").addEventListener("mousedown", function (e) {
+    if (e.target.closest("button")) return;
+    enviar({ tipo: "janela", acao: "arrastar" });
+  });
+  $("winMin").addEventListener("click", function () { enviar({ tipo: "janela", acao: "minimizar" }); });
+  $("winFechar").addEventListener("click", function () { enviar({ tipo: "janela", acao: "fechar" }); });
+
+  /* Mensagens do C# (PostWebMessageAsJson) */
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", function (ev) {
+      var m = ev.data || {};
+      if (m.tipo === "estado") {
+        if (m.pasta) $("txtPasta").value = m.pasta;
+        if (m.versao) $("versaoTxt").textContent = m.versao;
+      } else if (m.tipo === "passo") {
+        irPara(m.passo | 0);
+      } else if (m.tipo === "progresso") {
+        progresso(m.pct | 0, m.msg || "");
+      } else if (m.tipo === "instalado") {
+        progresso(100, "Instalação concluída.");
+        irPara(4);
+      } else if (m.tipo === "erro") {
+        irPara(2);
+      } else if (m.tipo === "pastaDefinida") {
+        if (m.valor) $("txtPasta").value = m.valor;
+      }
+    });
+  }
+
+  irPara(0);
+  enviar({ tipo: "pronto" });
+</script>
+</body>
+</html>

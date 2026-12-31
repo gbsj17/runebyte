@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RUNElockVigia</AssemblyName>
+    <RootNamespace>RUNElockVigia</RootNamespace>
+    <Version>0.5.0</Version>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Arquivo único, dependente do .NET já instalado no PC (nada embutido),
+         igual ao app e ao instalador. Sem pacotes NuGet: o protocolo de
+         serviço e o lançamento na sessão do usuário são P/Invoke puro. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="classico">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desinstalar o RUNElock</title>
+<style>
+  /* ===== Tokens do mockup aprovado — os mesmos do aplicativo (ui.html) ===== */
+  :root{
+    color-scheme: light;
+    --areia:#f4f1ea; --areia-2:#ece5d5; --papel:#fffdf7; --branco:#ffffff;
+    --azul:#152e50; --azul-2:#1e4069; --azul-3:#0d1f38;
+    --dourado:#fac043; --dourado-2:#e5a914; --sobre-dourado:#152e50;
+    --tinta:#1c2733; --tinta-2:#5a6672;
+    --linha:#ddd3bd; --linha-2:#e8e1cf;
+    --verde:#1e8a4c; --verde-bg:#e3f3e8; --vermelho:#c0392b;
+    --switch-off:#c9c2ae; --raio:16px;
+    --titulo:linear-gradient(120deg,#1e4069,#152e50 55%,#0d1f38);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    color:var(--tinta); background:var(--areia);
+    display:flex; flex-direction:column; overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--dourado-2); outline-offset:1px; }
+
+  /* ===== Barra de título (a do mockup, desenhada na página) ===== */
+  .titlebar{
+    flex:none; display:flex; align-items:center; gap:10px;
+    padding:8px 8px 8px 14px; background:var(--titulo); color:#fff;
+  }
+  .selo{
+    width:28px; height:28px; border-radius:8px; background:var(--dourado);
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .marca{ line-height:1.1; }
+  .marca strong{ display:block; font-size:15px; font-weight:700; color:#fff; }
+  .marca span{ display:block; font-size:12px; color:#b9c8dc; margin-top:1px; }
+  .titlebar .espaco{ flex:1; }
+  .win-btns{ display:flex; margin-left:2px; }
+  .win-btn{
+    width:42px; height:36px; border:none; background:transparent; color:#dbe6f3;
+    font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .win-btn:hover{ background:rgba(255,255,255,.12); }
+  .win-btn.fechar{ border-radius:0 14px 0 8px; }
+  .win-btn.fechar:hover{ background:#c42b1c; color:#fff; }
+
+  /* ===== Corpo ===== */
+  main{ flex:1; overflow-y:auto; padding:20px 22px 22px; }
+  h2.titulo{ margin:0; font-size:20px; font-weight:700; color:var(--azul); }
+  .sub{ margin:8px 0 18px; font-size:14px; line-height:1.5; color:var(--tinta-2); }
+
+  /* ===== Cartões ===== */
+  .card{
+    background:var(--branco); border:1px solid var(--linha-2); border-radius:var(--raio);
+    padding:16px;
+  }
+  .card p.texto{ margin:0; font-size:13.5px; line-height:1.55; color:var(--tinta-2); }
+  .card p.texto b{ color:var(--tinta); }
+
+  /* ===== Barra de progresso desenhada (indeterminada, dourada) ===== */
+  .prog{
+    margin-top:14px; height:14px; border-radius:999px; background:var(--linha-2); overflow:hidden;
+  }
+  .prog .fill{
+    height:100%; width:38%; background:var(--dourado); border-radius:999px;
+    animation:vai-volta 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes vai-volta{ from{ margin-left:0; } to{ margin-left:62%; } }
+
+  /* ===== Rodapé de navegação (claro, botões inteiros à direita) ===== */
+  footer.nav{
+    flex:none; display:flex; align-items:center; justify-content:flex-end; gap:8px;
+    background:var(--areia-2); border-top:1px solid var(--linha);
+    padding:12px 22px;
+  }
+  .btn-nav{
+    min-height:44px; min-width:108px; padding:10px 18px;
+    font-size:14px; font-weight:700; border-radius:10px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .btn-nav.sec{ background:var(--papel); border:1px solid var(--linha); color:var(--azul); }
+  .btn-nav.sec:hover{ border-color:var(--dourado-2); }
+  .btn-nav.gold{ background:var(--dourado); border:1px solid var(--dourado); color:var(--sobre-dourado); }
+  .btn-nav.gold:hover{ background:var(--dourado-2); border-color:var(--dourado-2); }
+  .btn-nav[disabled]{ opacity:.55; cursor:default; }
+  .btn-nav.sec[disabled]:hover{ border-color:var(--linha); }
+  .btn-nav.gold[disabled]:hover{ background:var(--dourado); border-color:var(--dourado); }
+</style>
+</head>
+<body>
+  <div class="titlebar" id="titlebar">
+    <div class="selo" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5 4.5 5.2v5.6c0 4.9 3.2 8.6 7.5 10.7 4.3-2.1 7.5-5.8 7.5-10.7V5.2L12 2.5z" fill="#152e50"/>
+        <path d="M8.8 11.8 11 14l4.2-4.4" stroke="#fac043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="marca">
+      <strong>RUNElock</strong>
+      <span>Desinstalação · by RUNEbyte</span>
+    </div>
+    <div class="espaco"></div>
+    <div class="win-btns">
+      <button id="winMin" class="win-btn" type="button" title="Minimizar">&#8212;</button>
+      <button id="winFechar" class="win-btn fechar" type="button" title="Fechar">&#10005;</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Confirmar -->
+    <section id="modoConfirmar">
+      <h2 class="titulo">Remover o RUNElock?</h2>
+      <p class="sub">O RUNElock será removido deste computador.</p>
+      <div class="card">
+        <p class="texto">Serão apagados: <b>o programa, os atalhos, a entrada em Aplicativos instalados, a inicialização com o Windows e as configurações salvas</b> (aplicativos protegidos e PIN).</p>
+      </div>
+    </section>
+
+    <!-- Removendo -->
+    <section id="modoExecutando" hidden>
+      <h2 class="titulo">Removendo o RUNElock...</h2>
+      <p class="sub">Aguarde enquanto tudo é apagado deste computador.</p>
+      <div class="card">
+        <p class="texto">Apagando o programa, os atalhos, o registro e as configurações...</p>
+        <div class="prog"><div class="fill"></div></div>
+      </div>
+    </section>
+
+    <!-- Pronto -->
+    <section id="modoPronto" hidden>
+      <h2 class="titulo">Remoção concluída</h2>
+      <p class="sub">&nbsp;</p>
+      <div class="card">
+        <p class="texto" id="textoPronto">O RUNElock foi removido deste computador.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nav">
+    <button id="btnCancelar" class="btn-nav sec" type="button">Cancelar</button>
+    <button id="btnAcao" class="btn-nav gold" type="button">Desinstalar</button>
+  </footer>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var modo = "confirmar";
+
+  function enviar(obj) {
+    try { window.chrome.webview.postMessage(JSON.stringify(obj)); } catch (e) { /* sem ponte (verificação) */ }
+  }
+
+  function irPara(m) {
+    modo = m;
+    $("modoConfirmar").hidden = m !== "confirmar";
+    $("modoExecutando").hidden = m !== "executando";
+    $("modoPronto").hidden = m !== "pronto";
+    if (m === "confirmar") {
+      $("btnAcao").textContent = "Desinstalar";
+      $("btnAcao").disabled = false;
+      $("btnCancelar").style.visibility = "visible";
+      $("btnCancelar").disabled = false;
+    } else if (m === "executando") {
+      $("btnAcao").textContent = "Removendo...";
+      $("btnAcao").disabled = true;
+      $("btnCancelar").disabled = true;
+    } else {
+      $("btnAcao").textContent = "Fechar";
+      $("btnAcao").disabled = false;
+      $("btnCancelar").style.visibility = "hidden";
+    }
+  }
+
+  $("btnAcao").addEventListener("click", function () {
+    if (modo === "confirmar") { irPara("executando"); enviar({ tipo: "desinstalar" }); }
+    else if (modo === "pronto") { enviar({ tipo: "fechar" }); }
+  });
+  $("btnCancelar").addEventListener("click", function () { enviar({ tipo: "cancelar" }); });
+
+  $("titlebar").addEventListener("mousedown", function (e) {
+    if (e.target.closest("button")) return;
+    enviar({ tipo: "janela", acao: "arrastar" });
+  });
+  $("winMin").addEventListener("click", function () { enviar({ tipo: "janela", acao: "minimizar" }); });
+  $("winFechar").addEventListener("click", function () { enviar({ tipo: "janela", acao: "fechar" }); });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", function (ev) {
+      var m = ev.data || {};
+      if (m.tipo === "estado") {
+        if (m.texto) $("textoPronto").textContent = m.texto;
+        irPara(m.modo || "confirmar");
+      }
+    });
+  }
+
+  irPara("confirmar");
+  enviar({ tipo: "pronto" });
+</script>
+</body>
+</html>

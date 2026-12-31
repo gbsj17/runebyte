@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Manifesto do pacote da Microsoft Store (MSIX) do RUNElock — v0.5.0.
+  Evolução do manifest que já existia em src/: mantém a identidade
+  RUNEbyte.RUNElock e o runFullTrust, e acrescenta o que a v0.5.0 trouxe:
+  o vigia como SERVIÇO EMPACOTADO (sobe no boot, como SYSTEM, sem UAC) e a
+  tarefa de inicialização do app no login. A identidade final (Publisher)
+  vem da conta de desenvolvedor da RUNEbyte no Partner Center e a Loja
+  assina o pacote na publicação. Ver LEIA-ME.md nesta pasta.
+
+  Arquivos esperados na raiz do pacote:
+    RUNElock.exe        (o app; fora do pacote ele é entregue renomeado
+                         como RUNElock-Teste.exe)
+    RUNElockVigia.exe   (o serviço vigia)
+    Assets\*.png        (logos nas medidas do manifesto)
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity
+    Name="RUNEbyte.RUNElock"
+    Publisher="CN=RUNEbyte"
+    Version="0.5.0.0" />
+
+  <Properties>
+    <DisplayName>RUNElock</DisplayName>
+    <PublisherDisplayName>RUNEbyte</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>RUNElock: bloqueie aplicativos do Windows com senha. Você escolhe os aplicativos e define um PIN; ao abrir um aplicativo protegido, o RUNElock pede o PIN antes de liberar. Um serviço vigia mantém a proteção ativa. Os dados ficam só no seu computador.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="pt-BR" />
+  </Resources>
+
+  <Applications>
+    <Application Id="RUNElock" Executable="RUNElock.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="RUNElock"
+        Description="Bloqueio de aplicativos do Windows com senha, da RUNEbyte."
+        BackgroundColor="#0F2440"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Vigia como serviço do pacote: o Windows instala e registra o
+             serviço junto com o pacote (sem prompt de UAC), ele sobe no
+             boot como SYSTEM — antes do login — e relança o app se o
+             processo for morto. É o equivalente empacotado do serviço que
+             o Setup solto registra pedindo elevação uma única vez. -->
+        <desktop:Extension Category="windows.service" Executable="RUNElockVigia.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:Service Name="RUNElockVigia" StartupType="auto" StartAccount="localSystem" />
+        </desktop:Extension>
+
+        <!-- App abre sozinho no login do usuário, já protegido, sem clique
+             nenhum — complementa o vigia, que cobre o boot. -->
+        <desktop:Extension Category="windows.startupTask" Executable="RUNElock.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="RUNElockInicializacao" Enabled="true" DisplayName="RUNElock" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- O RUNElock vigia a abertura de outros aplicativos e mostra a tela de
+         bloqueio por cima deles: precisa rodar como aplicativo desktop
+         completo. O serviço empacotado acima também exige esta capacidade. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

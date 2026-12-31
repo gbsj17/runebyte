@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="classico">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUNElock — Bloqueado</title>
+<style>
+  /* ===== Tela de bloqueio do mockup: overlay de tela cheia, SEM cartão —
+     o conteúdo flutua direto sobre o gradiente do tema (palco + brilho). ===== */
+  :root{
+    color-scheme: light;
+    --palco-1:#1e4069; --palco-2:#152e50; --palco-3:#0d1f38;
+    --brilho:rgba(250,192,67,.20);
+    --dourado:#fac043; --sobre-dourado:#152e50;
+  }
+  [data-tema="noturno"]{
+    color-scheme: dark;
+    --palco-1:#2b3442; --palco-2:#1d232e; --palco-3:#12161d;
+    --brilho:rgba(245,185,63,.16);
+    --dourado:#f5b93f; --sobre-dourado:#15181e;
+  }
+  [data-tema="oceano"]{
+    --palco-1:#0e6a7a; --palco-2:#0b4f5c; --palco-3:#07333c;
+    --brilho:rgba(63,208,192,.20);
+    --dourado:#3fd0c0; --sobre-dourado:#06323a;
+  }
+  [data-tema="ametista"]{
+    --palco-1:#54388c; --palco-2:#3d2a6e; --palco-3:#291a4d;
+    --brilho:rgba(242,167,216,.18);
+    --dourado:#f2a7d8; --sobre-dourado:#3d2a6e;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    color:#fff; overflow:hidden;
+    background:
+      radial-gradient(820px 460px at 50% -8%, var(--brilho), transparent 62%),
+      linear-gradient(160deg, var(--palco-1) 0%, var(--palco-2) 55%, var(--palco-3) 100%);
+    -webkit-user-select:none; user-select:none;
+  }
+  :focus-visible{ outline:3px solid var(--dourado); outline-offset:2px; }
+
+  .inner{
+    min-height:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:34px 18px;
+  }
+
+  .escudo-grande{
+    width:74px; height:74px; border-radius:22px; background:var(--dourado);
+    color:var(--sobre-dourado); display:grid; place-items:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.4); margin-bottom:18px;
+  }
+  .marca-pequena{
+    font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+    font-weight:700; color:#b9c8dc;
+  }
+  h2{
+    margin:8px 0 6px; font-size:clamp(24px,5vw,32px); line-height:1.2; font-weight:700; color:#fff;
+  }
+  .quem{
+    display:inline-flex; align-items:center; gap:9px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28);
+    border-radius:999px; padding:6px 14px 6px 7px;
+    font-size:14px; font-weight:600; color:#fff; margin-bottom:6px;
+  }
+  .quem .tile{
+    width:30px; height:30px; border-radius:8px; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; font-weight:700;
+  }
+  .instrucao{ color:#c3d2e4; font-size:14.5px; margin:8px 0 0; }
+
+  .pontos{
+    display:flex; gap:14px; justify-content:center; align-items:center;
+    margin:26px 0 8px; min-height:18px;
+  }
+  .pontos i{
+    width:16px; height:16px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.55); background:transparent;
+    transition:background .12s, border-color .12s, transform .12s;
+  }
+  .pontos i.cheio{ background:var(--dourado); border-color:var(--dourado); transform:scale(1.12); }
+  .pontos.erro i{ border-color:#ff8a7a; background:rgba(192,57,43,.5); }
+  .pontos.ok i{ background:#4ade80; border-color:#4ade80; }
+  .pontos.treme{ animation:treme .42s ease; }
+  @keyframes treme{
+    20%{ transform:translateX(-9px); } 40%{ transform:translateX(9px); }
+    60%{ transform:translateX(-6px); } 80%{ transform:translateX(6px); }
+  }
+
+  .recado{ min-height:24px; font-size:14px; font-weight:600; margin:4px 0 14px; }
+  .recado.erro{ color:#ffb3a6; }
+  .recado.ok{ color:#8bf0ae; }
+
+  .teclado{ display:grid; grid-template-columns:repeat(3,76px); gap:12px; justify-content:center; }
+  .teclado button{
+    height:64px; border-radius:16px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.26); background:rgba(255,255,255,.10);
+    color:#fff; font-size:25px; font-weight:600; font-family:inherit;
+    display:grid; place-items:center;
+  }
+  .teclado button:hover{ background:rgba(255,255,255,.20); }
+  .teclado button:active{ background:var(--dourado); color:var(--sobre-dourado); }
+  .teclado .vazia{ visibility:hidden; }
+  @media (max-width:680px){
+    .teclado{ grid-template-columns:repeat(3,70px); }
+    .teclado button{ height:60px; }
+  }
+
+  .rodape{ margin-top:24px; display:flex; flex-direction:column; gap:10px; align-items:center; }
+  .cancelar{
+    background:transparent; border:1px solid rgba(255,255,255,.4); color:#fff;
+    border-radius:999px; padding:11px 26px; min-height:46px;
+    font-weight:700; font-size:14.5px; font-family:inherit; cursor:pointer;
+  }
+  .cancelar:hover{ background:rgba(255,255,255,.14); }
+  .dica{ font-size:13px; color:#9db4cc; }
+
+  /* Banner leve da tela de senha (some com os anúncios removidos) */
+  .ad-senha{
+    margin-top:26px; width:min(430px,100%);
+    display:flex; align-items:center; gap:11px; text-align:left;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.22);
+    border-radius:12px; padding:9px 13px;
+  }
+  .ad-senha .tag{
+    font-size:10px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+    color:#b9c8dc; border:1px solid rgba(255,255,255,.35); border-radius:5px; padding:2px 6px; flex:none;
+  }
+  .ad-senha .icone{
+    width:34px; height:34px; border-radius:9px; flex:none;
+    background:linear-gradient(140deg,#7a5aa6,#553d7d); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ad-senha .txt strong{ display:block; font-size:13.5px; font-weight:700; color:#fff; }
+  .ad-senha .txt span{ display:block; font-size:12px; color:#b9c8dc; line-height:1.4; margin-top:1px; }
+  .ad-senha[hidden]{ display:none; }
+</style>
+</head>
+<body>
+  <div class="inner">
+    <div class="escudo-grande" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v5c0 4.6-3 7.9-7 10-4-2.1-7-5.4-7-10V6l7-3z"/>
+        <rect x="9.2" y="11" width="5.6" height="4.6" rx="1"/>
+        <path d="M10.4 11V9.6a1.6 1.6 0 0 1 3.2 0V11"/>
+      </svg>
+    </div>
+    <div class="marca-pequena">RUNElock</div>
+    <h2 id="titulo">Aplicativo protegido</h2>
+    <div class="quem"><span class="tile" id="tile">?</span><span id="quemTxt"></span></div>
+    <p class="instrucao">Digite sua senha para continuar</p>
+    <div class="pontos" id="pontos"></div>
+    <div class="recado" id="recado" aria-live="polite"></div>
+    <div class="teclado" id="teclado"></div>
+    <div class="rodape">
+      <button class="cancelar" id="btnCancelar" type="button">Cancelar</button>
+      <div class="dica">Versão de teste — o PIN atual aparece no cartão Sobre do RUNElock.</div>
+    </div>
+    <div class="ad-senha" id="banner" hidden>
+      <span class="tag">Anúncio</span>
+      <div class="icone" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h6M9.5 15.5h6"/>
+        </svg>
+      </div>
+      <div class="txt">
+        <strong>Papelaria Exemplo — material de escritório</strong>
+        <span>Entrega no mesmo dia na sua cidade. Criativo fictício.</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var entrada = "";
+  var pinLen = 4;
+  var appNome = "";
+  var conferindo = false;
+  var ponte = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
+  function enviar(obj){ if (ponte) ponte.postMessage(JSON.stringify(obj)); }
+  function $(id){ return document.getElementById(id); }
+
+  var CORES = { claude:"#d97757", whatsapp:"#1faa55", msedge:"#1b6ac9", edge:"#1b6ac9", outlook:"#185abd", notepad:"#152e50", runelock:"#152e50" };
+
+  function desenharPontos(){
+    var caixa = $("pontos");
+    caixa.innerHTML = "";
+    for (var i = 0; i < pinLen; i++){
+      var d = document.createElement("i");
+      if (i < entrada.length) d.className = "cheio";
+      caixa.appendChild(d);
+    }
+  }
+
+  function tecla(t){
+    if (conferindo) return;
+    if (t === "apagar"){
+      entrada = entrada.slice(0, -1);
+    } else {
+      if (entrada.length < pinLen) entrada += t;
+    }
+    if (entrada.length < pinLen){
+      $("recado").textContent = "";
+      $("recado").className = "recado";
+    }
+    desenharPontos();
+    if (entrada.length === pinLen){
+      // Conferência automática (igual ao mockup): confere 220ms após o último dígito.
+      conferindo = true;
+      var tentativa = entrada;
+      setTimeout(function(){ enviar({ tipo:"pin", pin: tentativa }); }, 220);
+    }
+  }
+
+  (function montarTeclado(){
+    var ordem = ["1","2","3","4","5","6","7","8","9","","0","apagar"];
+    var grade = $("teclado");
+    ordem.forEach(function(t){
+      if (t === ""){
+        var v = document.createElement("span");
+        v.className = "vazia";
+        v.setAttribute("aria-hidden", "true");
+        grade.appendChild(v);
+        return;
+      }
+      var b = document.createElement("button");
+      b.type = "button";
+      if (t === "apagar"){
+        b.setAttribute("aria-label", "Apagar último número");
+        b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7 6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
+      } else {
+        b.textContent = t;
+        b.setAttribute("aria-label", "Dígito " + t);
+      }
+      b.addEventListener("click", function(){ tecla(t); b.blur(); });
+      grade.appendChild(b);
+    });
+  })();
+
+  document.addEventListener("keydown", function(e){
+    if (e.key >= "0" && e.key <= "9"){ tecla(e.key); e.preventDefault(); }
+    else if (e.key === "Backspace"){ tecla("apagar"); e.preventDefault(); }
+    else if (e.key === "Escape"){ enviar({ tipo:"cancelar" }); e.preventDefault(); }
+    else if (e.key === "Enter"){ e.preventDefault(); }
+  });
+
+  $("btnCancelar").addEventListener("click", function(){ enviar({ tipo:"cancelar" }); });
+
+  if (ponte){
+    ponte.addEventListener("message", function(ev){
+      var m = ev.data;
+      if (!m || !m.tipo) return;
+      if (m.tipo === "dados"){
+        document.documentElement.setAttribute("data-tema", m.tema || "classico");
+        appNome = m.app || "";
+        pinLen = m.pinLen || (m.pin ? m.pin.length : 4);
+        $("titulo").textContent = appNome ? (appNome + " está protegido") : "Aplicativo protegido";
+        var proc = (m.processo || "").toLowerCase();
+        $("tile").style.background = CORES[proc] || "#152e50";
+        $("tile").textContent = (appNome || "?").charAt(0).toUpperCase();
+        $("quemTxt").textContent = m.exe ? (appNome + " · " + m.exe) : appNome;
+        $("banner").hidden = !m.anuncios;
+        desenharPontos();
+      }
+      else if (m.tipo === "erro"){
+        var pontos = $("pontos");
+        pontos.classList.add("erro", "treme");
+        $("recado").className = "recado erro";
+        $("recado").textContent = (m.tentativas && m.tentativas >= 3)
+          ? "Senha incorreta. Dica: o PIN atual aparece no cartão Sobre do RUNElock."
+          : "Senha incorreta. Tente de novo.";
+        setTimeout(function(){
+          entrada = "";
+          conferindo = false;
+          pontos.classList.remove("erro", "treme");
+          desenharPontos();
+        }, 650);
+      }
+      else if (m.tipo === "ok"){
+        $("pontos").classList.add("ok");
+        $("recado").className = "recado ok";
+        $("recado").textContent = "Senha correta. Liberando " + appNome + "…";
+      }
+    });
+  }
+  desenharPontos();
+  enviar({ tipo:"pronto" });
+</script>
+</body>
+</html>

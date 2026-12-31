@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RUNElock-Setup</AssemblyName>
+    <RootNamespace>RUNElockSetup</RootNamespace>
+    <Version>0.5.0</Version>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Instalador elevado (UAC, uma vez só): registrar o serviço vigia e
+         gravar em HKLM pedem administrador. O app continua sem elevação. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Arquivo único, dependente do .NET já instalado no PC (nada embutido).
+         As DLLs nativas (WebView2Loader) vão dentro do pacote e são extraídas
+         pelo próprio .NET ao abrir — a entrega continua sendo um .exe só. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Interface em HTML/CSS (a do mockup) hospedada no WebView2, igual à do
+         aplicativo. O runtime do WebView2 é o do Microsoft Edge, já presente
+         no Windows 10/11. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- O aplicativo (build de teste completo) vai embutido no instalador. -->
+    <EmbeddedResource Include="..\build-app\RUNElock.exe" LogicalName="RUNElock.exe" />
+    <!-- O serviço vigia também vai embutido e é instalado junto. -->
+    <EmbeddedResource Include="..\build-vigia\RUNElockVigia.exe" LogicalName="RUNElockVigia.exe" />
+    <EmbeddedResource Include="setup.html" LogicalName="RUNElockSetup.setup.html" />
+    <EmbeddedResource Include="desinstalar.html" LogicalName="RUNElockSetup.desinstalar.html" />
+  </ItemGroup>
+
+</Project>
